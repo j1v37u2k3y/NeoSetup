@@ -7,7 +7,7 @@ import json
 import os
 import plistlib
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 import unittest
@@ -56,9 +56,7 @@ class TestFlameshotCoverage(unittest.TestCase):
             self.assertEqual(self.validate(Path(parent) / "Flameshot.app"), "fail")
 
 
-@unittest.skipUnless(
-    sys.platform == "darwin" and shutil.which("ansible-playbook"), "needs macOS and ansible-playbook"
-)
+@unittest.skipUnless(sys.platform == "darwin" and shutil.which("ansible-playbook"), "needs macOS and ansible-playbook")
 class TestFlameshotUpgradeDecision(unittest.TestCase):
     """Dry-run the real installer tasks against an app that is already installed."""
 
@@ -83,7 +81,7 @@ class TestFlameshotUpgradeDecision(unittest.TestCase):
             }
             playbook = Path(tmp) / "play.yml"
             playbook.write_text(json.dumps([play]), encoding="utf-8")
-            result = subprocess.run(
+            result = subprocess.run(  # nosec B603 B607 - fixed argv, no shell
                 ["ansible-playbook", "--check", "-e", f"flameshot_app_dir={tmp}", str(playbook)],
                 cwd=tmp,
                 env={**os.environ, "ANSIBLE_STDOUT_CALLBACK": "default"},

@@ -12,8 +12,8 @@
 >   operator → categories, unioned across the inheritance spine. Replaces the
 >   old `operator_tool_sets` map while preserving its spine-union semantics.
 > - the operator's own `vars.yml:tool_categories` and
->   `tool_categories_by_platform` — leaf-only opt-ins (jiveturkey's
->   `offsec` on Linux lives here).
+>   `tool_categories_by_platform` — leaf-only opt-ins (jiveturkey's `offsec` on
+>   Linux and `macos_apps` on macOS live here).
 >
 > The old `operator_tool_sets` structure is gone from `tool_registry.yml`.
 > Behavior is preserved exactly — the eight shipping operators compose the
