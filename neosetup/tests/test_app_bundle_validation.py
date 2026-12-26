@@ -3,6 +3,11 @@
 
 # pylint: disable=wrong-import-position,import-error
 
+import json
+import os
+import plistlib
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -49,6 +54,57 @@ class TestFlameshotCoverage(unittest.TestCase):
         """A failed install must not be reported as success."""
         with tempfile.TemporaryDirectory() as parent:
             self.assertEqual(self.validate(Path(parent) / "Flameshot.app"), "fail")
+
+
+@unittest.skipUnless(
+    sys.platform == "darwin" and shutil.which("ansible-playbook"), "needs macOS and ansible-playbook"
+)
+class TestFlameshotUpgradeDecision(unittest.TestCase):
+    """Dry-run the real installer tasks against an app that is already installed."""
+
+    def dry_run(self, installed_version):
+        """Return the dry-run output for an existing bundle reporting installed_version."""
+        with tempfile.TemporaryDirectory() as tmp:
+            contents = Path(tmp) / "Flameshot.app" / "Contents"
+            contents.mkdir(parents=True)
+            with open(contents / "Info.plist", "wb") as plist:
+                plistlib.dump({"CFBundleShortVersionString": installed_version}, plist)
+            installer = NEOSETUP_ROOT / "roles/tools/tasks/custom_installs/flameshot_installer.yml"
+            play = {
+                "hosts": "localhost",
+                "connection": "local",
+                "gather_facts": False,
+                "vars": {
+                    "ansible_os_family": "Darwin",
+                    "ansible_architecture": "x86_64",
+                    "tool_registry": {"flameshot": {}},
+                },
+                "tasks": [{"include_tasks": str(installer)}],
+            }
+            playbook = Path(tmp) / "play.yml"
+            playbook.write_text(json.dumps([play]), encoding="utf-8")
+            result = subprocess.run(
+                ["ansible-playbook", "--check", "-e", f"flameshot_app_dir={tmp}", str(playbook)],
+                cwd=tmp,
+                env={**os.environ, "ANSIBLE_STDOUT_CALLBACK": "default"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result.stdout
+
+    def test_app_with_empty_version_is_upgraded(self):
+        """The official 12.1.0 bundle ships an empty CFBundleShortVersionString."""
+        self.assertIn("Would install Flameshot", self.dry_run(""))
+
+    def test_older_app_is_upgraded(self):
+        """A readable older version is replaced."""
+        self.assertIn("Would install Flameshot", self.dry_run("12.1.0"))
+
+    def test_newer_app_is_kept(self):
+        """A newer copy is never downgraded."""
+        self.assertNotIn("Would install Flameshot", self.dry_run("99.0.0"))
 
 
 if __name__ == "__main__":

@@ -38,11 +38,12 @@
       check_mode: false
 
     # A newer copy the user installed themselves is kept, not downgraded.
+    # The official 12.1.0 bundle has an empty version string; count it as older.
     - name: "🧮 Decide whether Flameshot needs installing"
       set_fact:
         flameshot_needed: >-
           {{ flameshot_installed.rc != 0
-             or flameshot_installed.stdout is version(flameshot_version, '<') }}
+             or (flameshot_installed.stdout | default('0', true)) is version(flameshot_version, '<') }}
 
     - name: "📋 Report the planned Flameshot install (check mode)"
       debug:
