@@ -12,7 +12,7 @@ category tool-sets each operator opts into (see
 |----------|---------------|-------------|
 | `base` | - | 15 |
 | `matrix` | base | 21 |
-| `jiveturkey` | matrix + base | 49 |
+| `jiveturkey` | matrix + base | 50 |
 | `macos` | base | 20 |
 | `windows_wsl` | base | 20 |
 | `python_dev` | base | 36 |
@@ -96,6 +96,7 @@ Power-user setup with the full red-team arsenal (offsec on Linux).
 | `fd` | Fast find replacement | modern_cli |
 | `ffuf` | Fast web fuzzer | security |
 | `figlet` | ASCII art text | matrix |
+| `flameshot` | Screenshot capture and annotation (macOS, official release) | macos |
 | `fortune` | Random quotes | matrix |
 | `fzf` | Fuzzy finder | modern_cli |
 | `gh` | GitHub CLI | development |
@@ -371,6 +372,10 @@ Named, reusable bundles operators compose. See `tool_sets` in `tool_registry.yml
 - `rectangle` — Window management for macOS
 - `stats` — macOS system stats in menu bar
 
+### `macos_apps`
+
+- `flameshot` — Screenshot capture and annotation (macOS, official release)
+
 ### `windows_wsl`
 
 - `build-essential` — Essential build tools for compilation
@@ -445,6 +450,7 @@ Complete list of all tools available in NeoSetup.
 | `ffuf` | Fast web fuzzer | security | darwin, debian, ubuntu |
 | `figlet` | ASCII art text | matrix | darwin, debian, redhat, ubuntu |
 | `flake8` | Python code linter | python | pip |
+| `flameshot` | Screenshot capture and annotation (macOS, official release) | macos | custom |
 | `fortune` | Random quotes | matrix | darwin, debian, redhat, ubuntu |
 | `fzf` | Fuzzy finder | modern_cli | darwin, debian, redhat, ubuntu |
 | `gh` | GitHub CLI | development | darwin, debian, redhat, ubuntu |

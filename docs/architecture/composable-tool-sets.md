@@ -76,6 +76,7 @@ tool_sets:
   node:        [nvm]
   go:          [go]
   macos:       [duti, mas, mackup, stats, rectangle]
+  macos_apps:  [flameshot]
 ```
 
 These are **named, reusable bundles** — the unit of "a combo."
@@ -96,6 +97,7 @@ available:
 # operator set, not the offsec category).
 tool_categories_by_platform:
   linux: [offsec]
+  darwin: [macos_apps]
 ```
 
 ```yaml

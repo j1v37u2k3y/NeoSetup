@@ -443,6 +443,13 @@ tool_registry:
     packages:
       darwin: rectangle
 
+  flameshot:
+    description: "Screenshot capture and annotation (macOS, official release)"
+    category: macos
+    # No `packages`: the Homebrew cask was DISABLED upstream on 2026-09-01, so the
+    # custom installer uses the sha256-pinned release disk image.
+    custom_install: flameshot_installer
+
   # WSL2-specific tools
   wslu:
     description: "WSL utilities for Windows integration"
@@ -842,6 +849,9 @@ tool_sets:
     - mackup
     - stats
     - rectangle
+  # GUI apps for operators that want them on macOS without the whole `macos` set.
+  macos_apps:
+    - flameshot
   windows_wsl:
     - wslu
     - build-essential

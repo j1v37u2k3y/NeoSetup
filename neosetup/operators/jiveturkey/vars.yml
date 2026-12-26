@@ -16,6 +16,7 @@ extends: "matrix"
 # nuclei / impacket / burp-suite / bloodhound) is not installed natively. The
 # terminal, productivity and modern-CLI sets — and nmap / netcat, which live in
 # jiveturkey's own operator set — still install on every platform.
+# macos_apps = GUI apps wanted on macOS only (Flameshot).
 # cloud + devops get added once their categories land (Phases 2/3b).
 #
 #   tool_categories:             # (flat list) categories installed on ALL platforms
@@ -23,6 +24,8 @@ extends: "matrix"
 tool_categories_by_platform:
   linux:
     - offsec
+  darwin:
+    - macos_apps
 
 # Shell configuration (extends matrix)
 shell_config:

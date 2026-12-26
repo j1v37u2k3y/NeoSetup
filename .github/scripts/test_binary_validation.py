@@ -70,6 +70,12 @@ CUSTOM_INSTALL_TOOLS = {
     "act",
 }
 
+# macOS GUI apps installed outside Homebrew: verified by their .app bundle, since
+# they put no binary on PATH and `brew list` does not know them.
+APP_BUNDLES = {
+    "flameshot": "/Applications/Flameshot.app",
+}
+
 
 def load_tool_registry(registry_path: Path) -> dict:
     """Load the tool registry YAML file."""
@@ -247,8 +253,12 @@ def validate_single_tool(tool: str, platform: str, tool_registry: dict, verbose:
             print(f"⚠️  {tool} (cask {cask}): not installed (GUI cask — may need manual install)")
         return "custom"
 
-    binary = get_binary_name(tool, platform)
-    found, path = check_binary(binary)
+    if platform == "darwin" and tool in APP_BUNDLES:
+        binary = path = APP_BUNDLES[tool]
+        found = Path(path).is_dir()
+    else:
+        binary = get_binary_name(tool, platform)
+        found, path = check_binary(binary)
 
     if found:
         print(f"✅ {tool} ({binary}): {path}" if verbose else f"✅ {tool}")
