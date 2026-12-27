@@ -1,0 +1,156 @@
+---
+# Flameshot installer (macOS only).
+# Homebrew disabled its `flameshot` cask on 2026-09-01 because the app fails the
+# macOS Gatekeeper check (upstream signs it ad hoc and does not notarize it), so
+# install the project's official release disk image instead.
+#
+#   - The release and each image's sha256 are pinned here; `get_url` refuses the
+#     download on mismatch and nothing is installed.
+#   - Gatekeeper is left enabled and the quarantine attribute is never removed.
+#     If macOS blocks the first launch, the user approves the app by hand.
+#   - A failure here is recorded by _custom_install_capture.yml, not fatal.
+#
+# To upgrade: bump flameshot_version and both digests from
+# https://github.com/flameshot-org/flameshot/releases
+- name: "📸 Install flameshot ({{ tool_registry['flameshot'].description | default('') }})"
+  when: ansible_os_family == 'Darwin'
+  vars:
+    flameshot_version: "15.0.0"
+    flameshot_arch: "{{ 'arm64' if ansible_architecture in ['aarch64', 'arm64'] else 'intel' }}"
+    flameshot_sha256:
+      intel: "bb3ba6c0f556c32051795d7007409e4d5ec2d810adb6c4e6e58498eeb1b51204"  # pragma: allowlist secret
+      arm64: "ff2f63fb630992385a8738f45fb819051dd6a30ff87909a8e98bfbf21170df3d"  # pragma: allowlist secret
+    flameshot_app_dir: "/Applications"
+    flameshot_app: "{{ flameshot_app_dir }}/Flameshot.app"
+    # Copied here first, so a failed copy never leaves a partial Flameshot.app.
+    flameshot_staging: "{{ flameshot_app_dir }}/.Flameshot.app.neosetup"
+  block:
+    - name: "🔍 Which Flameshot version is installed?"
+      command:
+        argv:
+          - /usr/libexec/PlistBuddy
+          - -c
+          - "Print :CFBundleShortVersionString"
+          - "{{ flameshot_app }}/Contents/Info.plist"
+      register: flameshot_installed
+      failed_when: false
+      changed_when: false
+      check_mode: false
+
+    # A newer copy the user installed themselves is kept, not downgraded.
+    # The official 12.1.0 bundle has an empty version string; count it as older.
+    - name: "🧮 Decide whether Flameshot needs installing"
+      set_fact:
+        flameshot_needed: >-
+          {{ flameshot_installed.rc != 0
+             or (flameshot_installed.stdout | default('0', true)) is version(flameshot_version, '<') }}
+
+    - name: "📋 Report the planned Flameshot install (check mode)"
+      debug:
+        msg: "Would install Flameshot {{ flameshot_version }} ({{ flameshot_arch }}) to {{ flameshot_app }}"
+      when:
+        - ansible_check_mode
+        - flameshot_needed | bool
+
+    - name: "📦 Install Flameshot from the official disk image"
+      when:
+        - not ansible_check_mode
+        - flameshot_needed | bool
+      block:
+        - name: "📁 Temp workdir"
+          tempfile:
+            state: directory
+          register: flameshot_tmp
+
+        - name: "⬇️  Download the Flameshot disk image (sha256-verified)"
+          get_url:
+            url: "https://github.com/flameshot-org/flameshot/releases/download/v{{ flameshot_version }}/Flameshot-{{ flameshot_version }}-macos-{{ flameshot_arch }}.dmg"
+            dest: "{{ flameshot_tmp.path }}/flameshot.dmg"
+            mode: "0644"
+            checksum: "sha256:{{ flameshot_sha256[flameshot_arch] }}"
+          register: flameshot_dl
+          retries: 3
+          delay: 5
+          until: flameshot_dl is succeeded
+
+        - name: "💿 Attach the disk image"
+          command:
+            argv:
+              - /usr/bin/hdiutil
+              - attach
+              - -nobrowse
+              - -readonly
+              - -mountpoint
+              - "{{ flameshot_tmp.path }}/mnt"
+              - "{{ flameshot_tmp.path }}/flameshot.dmg"
+          register: flameshot_attach
+          changed_when: true
+
+        - name: "🧹 Clear any leftover staging copy"
+          file:
+            path: "{{ flameshot_staging }}"
+            state: absent
+
+        - name: "🚚 Copy Flameshot.app off the disk image"
+          command:
+            argv:
+              - /usr/bin/ditto
+              - "{{ flameshot_tmp.path }}/mnt/Flameshot.app"
+              - "{{ flameshot_staging }}"
+          changed_when: true
+
+        - name: "🧹 Remove the older Flameshot.app"
+          file:
+            path: "{{ flameshot_app }}"
+            state: absent
+
+        - name: "🚚 Move Flameshot.app into place"
+          command:
+            argv:
+              - /bin/mv
+              - "{{ flameshot_staging }}"
+              - "{{ flameshot_app }}"
+          changed_when: true
+
+        - name: "🔍 Is the installed app quarantined?"
+          command:
+            argv:
+              - /usr/bin/xattr
+              - -p
+              - com.apple.quarantine
+              - "{{ flameshot_app }}"
+          register: flameshot_quarantine
+          failed_when: false
+          changed_when: false
+
+        - name: "🔐 Explain how to approve Flameshot if macOS blocks it"
+          debug:
+            msg: |
+              Flameshot {{ flameshot_version }} installed to {{ flameshot_app }}
+              Quarantine attribute: {{ 'present' if flameshot_quarantine.rc == 0 else 'not present' }}
+              Apple has not notarized this app. If macOS blocks the first launch:
+                1. Open Flameshot once and dismiss the warning
+                2. Open System Settings > Privacy & Security
+                3. Scroll to Security and click "Open Anyway" next to Flameshot
+              Then allow Flameshot under Privacy & Security > Screen & System Audio Recording.
+      always:
+        - name: "💿 Detach the disk image"
+          command:
+            argv:
+              - /usr/bin/hdiutil
+              - detach
+              - -force
+              - "{{ flameshot_tmp.path }}/mnt"
+          changed_when: true
+          when: flameshot_attach is defined and flameshot_attach is succeeded and flameshot_attach is not skipped
+
+        - name: "🧹 Clean up"
+          file:
+            path: "{{ item_path }}"
+            state: absent
+          loop:
+            - "{{ flameshot_staging }}"
+            - "{{ flameshot_tmp.path | default('') }}"
+          loop_control:
+            loop_var: item_path
+          when: item_path | length > 0

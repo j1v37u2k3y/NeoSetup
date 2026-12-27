@@ -89,8 +89,8 @@ Eight operators ship and are all registered in `group_vars/all/operators.yml`. I
 - **base**: Essential tools with enhanced configuration and validation
 - **matrix**: Matrix theme with custom shell functions (matrix_mode, wake_up, enter_matrix); extends base
 - **jiveturkey**: Power-user setup extending matrix — productivity + modern-CLI tools, networking (nmap,
-  netcat), Docker-based security functions, plus the composable tool categories it opts into (currently
-  `offsec`). The registered tool sets install **and are verified** across the test-distro matrix by the
+  netcat), Docker-based security functions, plus the composable tool categories it opts into in its
+  `vars.yml`. The registered tool sets install **and are verified** across the test-distro matrix by the
   voting `verify-tool-installs` gate. The offsec apt tools (sqlmap, gobuster, ffuf, john, hashcat, wireshark)
   install and verify on the Debian-family distros (Ubuntu/Debian/Kali/Parrot); on the RHEL-family distros
   they are honestly skipped, since they are not in the default repos. Three offsec tools are not yet verified

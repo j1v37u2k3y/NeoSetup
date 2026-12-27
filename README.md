@@ -87,6 +87,20 @@ make install OPERATOR=python_dev
 - **🐳 Docker setup** (BuildKit, Compose v2)
 - **🔒 Security tools** (nmap, impacket, custom functions)
 
+### 📸 Flameshot on macOS
+
+The `jiveturkey` operator installs [Flameshot](https://flameshot.org) 15.0.0 on macOS 14 or later. Homebrew disabled
+its `flameshot` cask, so NeoSetup downloads the official release, checks its SHA-256 and copies the app to
+`/Applications`.
+
+Apple has not notarized Flameshot, and NeoSetup does not bypass Gatekeeper. If macOS blocks the first launch:
+
+1. Open Flameshot once and dismiss the warning.
+2. Open **System Settings > Privacy & Security**.
+3. Scroll to **Security** and click **Open Anyway** next to Flameshot.
+
+Flameshot also needs permission under **Privacy & Security > Screen & System Audio Recording** to take screenshots.
+
 ## 📚 Documentation
 
 - **[📖 Complete Documentation](./docs/README.md)** - All guides and references
