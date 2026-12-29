@@ -75,9 +75,8 @@
       blockinfile:
         path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
         create: yes
-        marker: "# {mark} NEOSETUP GO"
-        block: |
-          export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"
+        marker: "# {mark} NEOSETUP {{ neosetup_rc_lines.go.marker }}"
+        block: "{{ neosetup_rc_lines.go.block }}"
 
     - name: "🔧 Install Go developer tools via go install"
       when: go_config.install_tools | default(true)

@@ -28,6 +28,16 @@
       🎯 Target Shell: {{ neosetup_preferred_shell }}
       🎭 Operator: {{ neosetup_operator | default('jiveturkey') }}
 
+# Read before the framework installer runs, because Oh My Zsh moves ~/.zshrc away.
+- name: "🔍 Read the current rc file"
+  slurp:
+    src: "{{ ansible_env.HOME }}/.{{ neosetup_preferred_shell }}rc"
+  register: shell_rc_previous
+  failed_when: false
+
+- name: "🧩 Resolve this operator's tools"
+  include_tasks: "{{ role_path }}/../tools/tasks/resolve_tools.yml"
+
 # Ensure target shell is installed
 - name: "📦 Install target shell"
   include_tasks: "install_shell.yml"

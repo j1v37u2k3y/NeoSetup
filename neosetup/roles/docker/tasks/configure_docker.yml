@@ -43,7 +43,7 @@
   # regexp keeps re-runs idempotent instead of appending duplicate lines.
   lineinfile:
     path: "{{ ansible_env.HOME }}/.{{ item.item }}rc"
-    line: 'export DOCKER_BUILDKIT=1'
+    line: "{{ neosetup_rc_lines.docker_buildkit.lines | first }}"
     regexp: '^export DOCKER_BUILDKIT='
     create: no
   loop: "{{ shell_rc_files.results | default([]) }}"

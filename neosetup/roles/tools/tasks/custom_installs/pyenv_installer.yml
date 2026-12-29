@@ -75,10 +75,7 @@
         path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
         line: "{{ item }}"
         create: yes
-      loop:
-        - 'export PYENV_ROOT="$HOME/.pyenv"'
-        - 'command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"'
-        - 'eval "$(pyenv init -)"'
+      loop: "{{ neosetup_rc_lines.pyenv.lines }}"
 
     - name: "🔧 Install Python versions"
       when: python_config.default_python_versions is defined

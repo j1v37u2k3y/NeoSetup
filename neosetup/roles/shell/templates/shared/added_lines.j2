@@ -1,0 +1,16 @@
+{#
+  Lines that the tools and Docker steps added to the previous rc file, listed in
+  neosetup_rc_lines (common role defaults). Only what was there is put back. This
+  comes last in the file, which is where those steps add their lines.
+#}
+{% set previous = (shell_rc_previous.content | default('') | b64decode).splitlines() %}
+{% for entry in neosetup_rc_lines.values() if entry.enabled | bool %}
+{% for line in entry.lines | default([]) if line in previous %}
+{{ line }}
+{% endfor %}
+{% if entry.block is defined and '# BEGIN NEOSETUP ' ~ entry.marker in previous %}
+# BEGIN NEOSETUP {{ entry.marker }}
+{{ entry.block | trim }}
+# END NEOSETUP {{ entry.marker }}
+{% endif %}
+{% endfor %}

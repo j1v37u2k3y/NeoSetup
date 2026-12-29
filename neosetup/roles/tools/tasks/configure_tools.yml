@@ -95,11 +95,8 @@
     - name: "⚙️ Configure custom environment variables"
       lineinfile:
         path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
-        line: "export {{ item.key }}='{{ item.value }}'"
+        line: "{{ item }}"
         create: yes
-      loop:
-        - { key: "RIPGREP_CONFIG_PATH", value: "{{ ansible_env.HOME }}/.ripgreprc" }
-        - { key: "FZF_DEFAULT_COMMAND", value: "fd --type f --hidden --follow --exclude .git" }
-        - { key: "FZF_DEFAULT_OPTS", value: "--height 40% --layout=reverse --border --color=fg:#00ff00,bg:#000000,hl:#ffffff" }
+      loop: "{{ neosetup_rc_lines.tools_env.lines }}"
       when: neosetup_set_env_vars | default(true)
   when: neosetup_operator == 'jiveturkey'

@@ -25,28 +25,17 @@
     - name: "⚙️ Configure Windows PATH integration"
       lineinfile:
         path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
-        line: "export PATH=\"$PATH:/mnt/c/Windows/System32:/mnt/c/Program Files/Git/cmd\""
+        line: "{{ item }}"
         create: yes
+      loop: "{{ neosetup_rc_lines.wsl_path.lines }}"
       when: wsl_config.enable_windows_path_integration | default(true)
 
-    - name: "🔗 Create Windows integration aliases"
+    - name: "🔗 Create Windows integration aliases and set the default browser"
       lineinfile:
         path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
-        line: "alias {{ item.alias }}='{{ item.command }}'"
+        line: "{{ item }}"
         create: yes
-      loop:
-        - { alias: "cmd", command: "cmd.exe" }
-        - { alias: "powershell", command: "powershell.exe" }
-        - { alias: "explorer", command: "explorer.exe" }
-        - { alias: "clip", command: "clip.exe" }
-        - { alias: "notepad", command: "notepad.exe" }
-      when: wsl_config.configure_windows_integration | default(true)
-
-    - name: "🌐 Set Windows browser as default"
-      lineinfile:
-        path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
-        line: "export BROWSER='/mnt/c/Program Files/Google/Chrome/Application/chrome.exe'"
-        create: yes
+      loop: "{{ neosetup_rc_lines.wsl_integration.lines }}"
       when: wsl_config.configure_windows_integration | default(true)
 
     - name: "📁 Create symbolic links to common Windows directories"
