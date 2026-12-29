@@ -216,8 +216,9 @@ tmux_config:
   updated automatically. The pinned commit covers the configuration, not the plugins: a new machine gets their
   current versions.
 - **Newer configuration**: change `version` in `neosetup/operators/jiveturkey/vars.yml` and run `make tmux`.
-- **Back to Matrix**: set `enabled: false` and run `make tmux`. The repository's `~/.tmux.conf.local` is moved
-  to a backup, because the Matrix configuration would load it too.
+- **Back to Matrix**: run `make tmux OPERATOR=matrix`. The repository's `~/.tmux.conf.local` is moved to a
+  backup, because the Matrix configuration would load it too. Running NeoSetup for `jiveturkey` again switches
+  back to this configuration.
 
 After switching in either direction, close tmux completely and start it again; a running server keeps the old
 keys. tmux also loads `~/.config/tmux/tmux.conf` if you have one, on top of `~/.tmux.conf`.

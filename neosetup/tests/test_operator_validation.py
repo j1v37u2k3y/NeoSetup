@@ -323,17 +323,13 @@ class TestOperatorValidation(unittest.TestCase):
                 self.assertEqual([r.field for r in found], [f"tmux_config.upstream.{f}" for f in faults])
 
     def test_only_jiveturkey_uses_upstream_tmux(self):
-        """Other operators keep the Matrix config, and jiveturkey can be switched back to it"""
+        """jiveturkey is the only operator switched to the upstream tmux config"""
         configs = {
             path.parent.name: yaml.safe_load(path.read_text(encoding="utf-8")).get("tmux_config") or {}
             for path in (Path(__file__).parent.parent / "operators").glob("*/vars.yml")
         }
         enabled = [name for name, config in configs.items() if config.get("upstream", {}).get("enabled")]
         self.assertEqual(enabled, ["jiveturkey"])
-
-        # An operator's tmux_config replaces its parent's, so jiveturkey repeats matrix's.
-        fallback = {key: value for key, value in configs["jiveturkey"].items() if key != "upstream"}
-        self.assertEqual(fallback, configs["matrix"])
 
     def test_docker_config_validation(self):
         """Test docker configuration validation reports each specific fault"""

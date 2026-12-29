@@ -305,37 +305,6 @@ tmux_config:
     repo: "https://github.com/welikechips/.tmux.git"
     version: "77e73f361688c5fd88d7fa47983bc2cde6a53b2a"  # pragma: allowlist secret
 
-  # Everything below is matrix's tmux_config, used only when upstream.enabled is
-  # false. It is repeated because an operator's tmux_config replaces its parent's.
-  # Matrix-themed tmux
-  prefix: "C-x"  # X marks the Matrix
-
-  # Matrix status bar colors
-  status_bar:
-    background: "#000000"
-    foreground: "#00ff00"
-    active_bg: "#00ff00"
-    active_fg: "#000000"
-
-  # Matrix rain keybindings
-  custom_bindings:
-    - key: "m"
-      command: "run-shell 'cmatrix -s'"
-    - key: "M"
-      command: "run-shell 'cmatrix -b -C green'"
-
-  # Matrix lock screen - use cmatrix as lock command
-  custom_configs:
-    - "set -g lock-command 'cmatrix -s -C green'"
-    - "set -g lock-after-time 600"  # Lock after 10 minutes idle
-
-  # Additional Matrix plugins
-  plugins:
-    - "tmux-plugins/tpm"
-    - "tmux-plugins/tmux-sensible"
-    - "tmux-plugins/tmux-resurrect"
-    - "tmux-plugins/tmux-continuum"
-
 # Tools configuration (extends matrix)
 matrix_greeting: "🚀 Welcome back, JiveTurkey! Let's build something awesome!"
 startup_command: "fastfetch 2>/dev/null || echo '$matrix_greeting'"
