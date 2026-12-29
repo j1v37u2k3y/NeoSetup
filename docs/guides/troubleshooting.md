@@ -262,7 +262,7 @@ export TERM=screen-256color    # For tmux
 export TERM=xterm-256color     # For regular terminal
 
 # Add to shell config
-echo 'export TERM=screen-256color' >> ~/.zshrc
+echo 'export TERM=screen-256color' >> ~/.zshrc.local
 
 # Test colors
 tmux new-session -d 'echo -e "\e[31mRed\e[0m \e[32mGreen\e[0m \e[34mBlue\e[0m"'
