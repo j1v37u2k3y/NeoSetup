@@ -56,7 +56,7 @@ If you know what you want:
 
 # Component installation
 ./setup shell matrix          # Configure shell only
-./setup tmux                  # Setup tmux only  
+./setup tmux jiveturkey       # Configure tmux only (matrix if no operator is given)
 ./setup docker                # Install Docker only
 ./setup tools jiveturkey      # Install CLI tools only
 ```

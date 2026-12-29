@@ -21,8 +21,8 @@ under the hood. You only need Ansible knowledge if you want to *contribute* new 
 ### Is it safe to run? Will it overwrite my dotfiles?
 
 NeoSetup writes shell and tmux configuration managed by its roles. **Before running it on a machine with
-configs you care about, back up your dotfiles** (`~/.zshrc`, `~/.bashrc`, `~/.tmux.conf`). To see exactly
-what *would* change without touching anything, run a dry run first:
+configs you care about, back up your dotfiles** (`~/.zshrc`, `~/.bashrc`, `~/.tmux.conf`,
+`~/.tmux.conf.local`). To see exactly what *would* change without touching anything, run a dry run first:
 
 ```bash
 cd neosetup

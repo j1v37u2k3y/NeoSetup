@@ -540,6 +540,7 @@ cp ~/.tmux.conf ~/.tmux.conf.backup
 # Remove NeoSetup configurations
 rm -rf ~/.oh-my-zsh
 rm -f ~/.zshrc ~/.tmux.conf
+mv ~/.tmux.conf.local ~/.tmux.conf.local.old   # if you have one
 rm -rf ~/.neosetup
 
 # Fresh installation
@@ -559,7 +560,7 @@ rm -rf ~/.oh-my-zsh ~/.zshrc
 # Reset tmux only
 rm -f ~/.tmux.conf
 mv ~/.tmux.conf.local ~/.tmux.conf.local.old   # if you have one
-./setup tmux
+./setup tmux jiveturkey   # your operator; matrix if none is given
 
 # Reset tools only
 ./setup tools jiveturkey
