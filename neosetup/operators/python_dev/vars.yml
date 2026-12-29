@@ -129,7 +129,9 @@ shell_functions:
   - name: "pyupgrade"
     description: "Upgrade all pip packages in current environment"
     body: |
-      pip list --outdated --format=freeze | grep -v '^\-e' | cut -d = -f 1 | xargs -n1 pip install -U
+      pip list --outdated --exclude-editable --format=json |
+        python -c 'import json, sys; [print(p["name"]) for p in json.load(sys.stdin)]' |
+        xargs -r -n1 python -m pip install -U
 
   - name: "pyinfo"
     description: "Display Python environment information"

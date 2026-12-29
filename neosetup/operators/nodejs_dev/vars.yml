@@ -63,7 +63,6 @@ shell_config:
     - "$HOME/.yarn/bin"
     - "$HOME/.config/yarn/global/node_modules/.bin"
     - "$HOME/.local/share/pnpm"
-    - "./node_modules/.bin"
   aliases:
     # Package managers
     "ni": "npm install"
