@@ -303,6 +303,34 @@ class TestOperatorValidation(unittest.TestCase):
         self.assertEqual(len(errors_for(results, "tmux_config.settings.mouse")), 1, "mouse boolean error")
         self.assertEqual(len(errors_for(results, "tmux_config.settings.base_index")), 1, "base_index min error")
 
+    def test_tmux_upstream_validation(self):
+        """The pinned tmux repository needs an https URL and a full commit when enabled"""
+        repo, commit = "https://github.com/welikechips/.tmux.git", "a" * 40
+        cases = [
+            ({"enabled": True, "repo": repo, "version": commit}, []),
+            ({"enabled": False}, []),
+            ({"enabled": True}, ["repo", "version"]),
+            ({"enabled": True, "repo": repo, "version": "master"}, ["version"]),
+            ({"enabled": True, "repo": repo, "version": commit[:12]}, ["version"]),
+            ({"enabled": True, "repo": "git@github.com:a/b", "version": commit}, ["repo"]),
+            ({"enabled": "yes", "repo": repo, "version": commit}, ["enabled"]),
+        ]
+        for upstream, faults in cases:
+            with self.subTest(upstream=upstream):
+                test_operator = self.base_operator()
+                test_operator["tmux_config"] = {"upstream": upstream}
+                found = errors_matching(self.validate(test_operator), "tmux_config.upstream")
+                self.assertEqual([r.field for r in found], [f"tmux_config.upstream.{f}" for f in faults])
+
+    def test_only_jiveturkey_uses_upstream_tmux(self):
+        """jiveturkey is the only operator switched to the upstream tmux config"""
+        configs = {
+            path.parent.name: yaml.safe_load(path.read_text(encoding="utf-8")).get("tmux_config") or {}
+            for path in (Path(__file__).parent.parent / "operators").glob("*/vars.yml")
+        }
+        enabled = [name for name, config in configs.items() if config.get("upstream", {}).get("enabled")]
+        self.assertEqual(enabled, ["jiveturkey"])
+
     def test_docker_config_validation(self):
         """Test docker configuration validation reports each specific fault"""
         test_operator = self.base_operator()

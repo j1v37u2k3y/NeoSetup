@@ -25,13 +25,7 @@
     - ansible_os_family != "Darwin"
     - tmux_check.rc != 0
 
-- name: "🔌 Install Tmux Plugin Manager (TPM)"
-  git:
-    repo: https://github.com/tmux-plugins/tpm
-    dest: "{{ ansible_env.HOME }}/.tmux/plugins/tpm"
-    depth: 1
-  when: neosetup_install_tpm | default(true)
-
+# These come first: every step below depends on the operator's tmux_config.
 - name: "📋 Load operator metadata"
   include_vars: "../../../group_vars/all/operators.yml"
 
@@ -44,7 +38,23 @@
     - operator_inheritance is defined
     - available_operators is defined
     - item in available_operators
-  ignore_errors: yes
+
+- name: "🌐 Use the pinned upstream tmux configuration"
+  include_tasks: upstream.yml
+  when: tmux_use_upstream
+
+- name: "↩️ Put the upstream tmux configuration aside"
+  include_tasks: leave_upstream.yml
+  when: not tmux_use_upstream
+
+- name: "🔌 Install Tmux Plugin Manager (TPM)"
+  git:
+    repo: https://github.com/tmux-plugins/tpm
+    dest: "{{ ansible_env.HOME }}/.tmux/plugins/tpm"
+    depth: 1
+  when:
+    - not tmux_use_upstream
+    - neosetup_install_tpm | default(true)
 
 - name: "💾 Backup existing tmux configuration"
   copy:
@@ -52,8 +62,19 @@
     dest: "{{ ansible_env.HOME }}/.tmux.conf.backup.{{ ansible_date_time.epoch }}"
     backup: yes
   when:
+    - not tmux_use_upstream
     - neosetup_backup_configs | default(true)
   ignore_errors: yes
+
+# Some Ansible versions cannot back up a link when the template replaces it on Linux
+# ("chattr failed"). Only the link to our own checkout is removed, never a user's file.
+- name: "🔗 Remove the link to the upstream tmux configuration"
+  file:
+    path: "{{ ansible_env.HOME }}/.tmux.conf"
+    state: absent
+  when:
+    - not tmux_use_upstream
+    - tmux_conf_link.stat.lnk_target | default('') == tmux_upstream_dir + '/.tmux.conf'
 
 - name: "⚙️ Generate tmux configuration from unified template"
   template:
@@ -61,6 +82,7 @@
     dest: "{{ ansible_env.HOME }}/.tmux.conf"
     backup: yes
     mode: '0644'
+  when: not tmux_use_upstream
   notify: Reload tmux config
 
 - name: "📝 Create tmux sessions directory"
@@ -73,6 +95,7 @@
   shell: |
     {{ ansible_env.HOME }}/.tmux/plugins/tpm/bin/install_plugins
   when:
+    - not tmux_use_upstream
     - neosetup_install_tpm | default(true)
   ignore_errors: yes
   changed_when: false
@@ -84,3 +107,4 @@
       📋 Start tmux: tmux new-session
       🔧 Install plugins: prefix + I (usually Ctrl-b then I)
       💡 List sessions: tmux list-sessions
+  when: not tmux_use_upstream

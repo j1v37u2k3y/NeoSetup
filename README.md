@@ -83,7 +83,8 @@ make install OPERATOR=python_dev
 
 - **🎯 Matrix-themed terminal** with Oh My Zsh + Powerlevel10k
 - **🛠️ Modern CLI tools** (eza, bat, ripgrep, btop, fzf)
-- **🖥️ Customized tmux** with cyberpunk aesthetics  
+- **🖥️ Customized tmux** with cyberpunk aesthetics, or
+  [Oh My Tmux](docs/guides/configuration.md#tmux-configuration) for `jiveturkey`
 - **🐳 Docker setup** (BuildKit, Compose v2)
 - **🔒 Security tools** (nmap, impacket, custom functions)
 

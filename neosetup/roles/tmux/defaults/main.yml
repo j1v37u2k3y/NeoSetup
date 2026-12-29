@@ -5,10 +5,24 @@
 neosetup_install_tpm: true
 neosetup_backup_configs: true
 
+# Used only when tmux_config.upstream.enabled is true.
+# The checkout lives outside ~/.tmux because ~/.tmux/plugins already exists there
+# and git will not clone into a directory that is not empty.
+tmux_upstream_dir: "{{ ansible_env.HOME }}/.local/share/neosetup/oh-my-tmux"
+tmux_upstream_aside_dir: "{{ ansible_env.HOME }}/.local/share/neosetup/tmux-replaced"
+# Seconds allowed for each repository before the fetch is killed and reported.
+tmux_upstream_fetch_timeout: 120
+
 # Default tmux configuration
 tmux_config:
   # Theme selection (matrix, base, or custom)
   theme: "matrix"
+
+  # Use a pinned Oh My Tmux repository instead of the generated configuration.
+  # Needs repo (https URL) and version (full commit) when enabled; every other
+  # tmux_config key is then ignored.
+  upstream:
+    enabled: false
 
   # Prefix key
   prefix: "C-a"

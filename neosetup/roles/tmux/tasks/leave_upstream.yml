@@ -1,0 +1,25 @@
+---
+# Switching back from the upstream configuration. The Matrix template sources
+# ~/.tmux.conf.local, and the one upstream uses is not written for it. The link
+# at ~/.tmux.conf is how we know the file is upstream's and not the user's own.
+
+- name: "🔍 Check whether the upstream tmux configuration is in use"
+  stat:
+    path: "{{ ansible_env.HOME }}/.tmux.conf"
+  register: tmux_conf_link
+
+- name: "🔍 Check for upstream's .tmux.conf.local"
+  stat:
+    path: "{{ ansible_env.HOME }}/.tmux.conf.local"
+  register: tmux_conf_local_left
+  when: tmux_conf_link.stat.lnk_target | default('') == tmux_upstream_dir + '/.tmux.conf'
+
+# The link itself is removed in main.yml, right before the template task, so a failure
+# before that point leaves the link in place and the next run finishes the job.
+- name: "💾 Move upstream's .tmux.conf.local aside"
+  command:
+    argv:
+      - mv
+      - "{{ ansible_env.HOME }}/.tmux.conf.local"
+      - "{{ ansible_env.HOME }}/.tmux.conf.local.backup.{{ ansible_date_time.epoch }}"
+  when: (tmux_conf_local_left.stat | default({})).exists | default(false)

@@ -228,11 +228,23 @@ ls -la ~/.tmux.conf
 # Reload tmux configuration
 tmux source-file ~/.tmux.conf
 
-# Or inside tmux session
-# Ctrl+b : source-file ~/.tmux.conf
+# Or inside tmux session: prefix, then r
+# Prefix is Ctrl-b or Ctrl-a for jiveturkey, Ctrl-x for matrix, Ctrl-a for the others
 
 # Check for syntax errors
 tmux -f ~/.tmux.conf new-session -d -s test
+```
+
+### Tmux Configuration or Plugins Could Not Be Fetched
+
+**Error** (`jiveturkey`): `Could not fetch https://github.com/...`
+
+The install stops before changing your tmux files. Each download is given two minutes and never asks for a
+password. Check the network and run `make tmux` again; plugins that were already downloaded are kept. On a slow
+connection allow more time:
+
+```bash
+make tmux OPERATOR=jiveturkey ANSIBLE_FLAGS="-e tmux_upstream_fetch_timeout=600"
 ```
 
 ### Color Issues
@@ -528,6 +540,7 @@ cp ~/.tmux.conf ~/.tmux.conf.backup
 # Remove NeoSetup configurations
 rm -rf ~/.oh-my-zsh
 rm -f ~/.zshrc ~/.tmux.conf
+mv ~/.tmux.conf.local ~/.tmux.conf.local.old   # if you have one
 rm -rf ~/.neosetup
 
 # Fresh installation
@@ -546,7 +559,8 @@ rm -rf ~/.oh-my-zsh ~/.zshrc
 
 # Reset tmux only
 rm -f ~/.tmux.conf
-./setup tmux
+mv ~/.tmux.conf.local ~/.tmux.conf.local.old   # if you have one
+./setup tmux jiveturkey   # your operator; matrix if none is given
 
 # Reset tools only
 ./setup tools jiveturkey

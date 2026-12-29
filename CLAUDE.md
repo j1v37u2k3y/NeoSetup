@@ -76,7 +76,8 @@ NeoSetup/
 ### Ansible Roles (Refactored & Enhanced)
 
 - **shell**: Unified framework support for zsh (Oh-My-Zsh) and bash (Bash-it) with shared Jinja2 templates
-- **tmux**: Theme-based configuration system with matrix/base themes and shared components
+- **tmux**: Theme-based configuration system with matrix/base themes and shared components; `jiveturkey` uses a
+  pinned Oh My Tmux repository instead (`tmux_config.upstream`)
 - **tools**: Tool registry with 60+ tools and cross-platform package management
 - **docker**: Modern Docker setup with BuildKit, Compose v2, and security hardening
 - **common**: Shared tasks and utilities for all roles

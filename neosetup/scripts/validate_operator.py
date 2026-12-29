@@ -523,6 +523,19 @@ class OperatorValidator:
                 else:
                     self._validate_field(f"tmux_config.{field}", value, schema["field_types"][field])
 
+        upstream = tmux_config.get("upstream")
+        if isinstance(upstream, dict) and upstream.get("enabled") is True:
+            for required in ("repo", "version"):
+                if not upstream.get(required):
+                    self.results.append(
+                        ValidationResult(
+                            ValidationLevel.ERROR,
+                            f"tmux_config.upstream.{required}",
+                            f"'{required}' is required when tmux_config.upstream.enabled is true",
+                            "Set repo to an https URL and version to a full commit",
+                        )
+                    )
+
     def _validate_tools_config(self, tools_config: Dict) -> None:
         """Validate tools configuration section."""
         schema = self.schema["tools_config"]

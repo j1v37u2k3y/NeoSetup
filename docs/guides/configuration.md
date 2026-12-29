@@ -49,6 +49,7 @@ matrix (extends base)
 
 jiveturkey (extends matrix)
 ├── Powerlevel10k prompt + power-user oh-my-zsh plugins
+├── Oh My Tmux configuration (welikechips/.tmux) instead of the Matrix tmux theme
 ├── Networking tools (nmap, netcat)
 ├── Docker-based security helper functions (impacket, metasploit, SMB/HTTP servers)
 ├── Productivity/observability tools (ncdu, httpie, tldr, lazygit, glances, duf, lnav, ...)
@@ -179,6 +180,49 @@ tmux_config:
     split_vertical: "-"
 ```
 
+#### Using a pinned Oh My Tmux repository (`jiveturkey`)
+
+The `jiveturkey` operator does not use the Matrix tmux configuration. It installs
+[welikechips/.tmux](https://github.com/welikechips/.tmux), a fork of
+[Oh My Tmux](https://github.com/gpakosz/.tmux), with that repository's own colors and keys. All other
+operators keep the generated configuration described above.
+
+```yaml
+tmux_config:
+  upstream:
+    enabled: true       # off by default
+    repo: "https://github.com/welikechips/.tmux.git"
+    version: "<full 40-character commit>"
+```
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl-b`, or `Ctrl-a` | Prefix (`Ctrl-x` is not used) |
+| prefix, then `r` | Reload the configuration |
+| prefix, then `e` | Edit `~/.tmux.conf.local` |
+| prefix, then `I` | Install plugins added to `~/.tmux.conf.local` |
+| prefix, then `u` | Update the plugins |
+| prefix, then `Alt-u` | Remove plugins that are no longer listed |
+| prefix, then `P` | Start or stop logging the pane to `~/logging` |
+
+- **Files**: the repository is checked out in `~/.local/share/neosetup/oh-my-tmux`, `~/.tmux.conf` is a link
+  to its `.tmux.conf`, and `~/.tmux.conf.local` is a copy of its `.tmux.conf.local`.
+- **Your own settings** go in `~/.tmux.conf.local`. Running NeoSetup again puts the repository's version back
+  and saves yours as `~/.tmux.conf.local.backup.<time>`, so copy your changes over afterwards. To keep them
+  permanently, change the repository and move the pin.
+- **Backups**: whatever was at `~/.tmux.conf` and `~/.tmux.conf.local` is first copied to
+  `<file>.backup.<time>`, even when `neosetup_backup_configs` is false.
+- **Plugins** (tmux-sensible, tmux-logging, tmux-resurrect, tmux-continuum) are installed by NeoSetup and never
+  updated automatically. The pinned commit covers the configuration, not the plugins: a new machine gets their
+  current versions.
+- **Newer configuration**: change `version` in `neosetup/operators/jiveturkey/vars.yml` and run `make tmux`.
+- **Back to Matrix**: run `make tmux OPERATOR=matrix`. The repository's `~/.tmux.conf.local` is moved to a
+  backup, because the Matrix configuration would load it too. Running NeoSetup for `jiveturkey` again switches
+  back to this configuration.
+
+After switching in either direction, close tmux completely and start it again; a running server keeps the old
+keys. tmux also loads `~/.config/tmux/tmux.conf` if you have one, on top of `~/.tmux.conf`.
+
 ### Docker Configuration
 
 ```yaml
@@ -190,7 +234,8 @@ docker_config:
 
 ## 🎨 Theming and Appearance
 
-The Matrix look is driven by the `matrix` tmux theme (`tmux_config.theme: "matrix"`), the Powerlevel10k
+The Matrix look is driven by the `matrix` tmux theme (`tmux_config.theme: "matrix"`; not used by `jiveturkey`,
+see [Tmux Configuration](#tmux-configuration)), the Powerlevel10k
 prompt, and the operator's greeting. The `matrix` and `jiveturkey` operators set a startup greeting:
 
 ```yaml

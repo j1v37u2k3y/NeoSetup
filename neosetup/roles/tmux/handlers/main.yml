@@ -11,3 +11,15 @@
     fi
   ignore_errors: yes
   changed_when: false
+
+# Not a reload: a running server keeps the old prefix and key bindings either way.
+# But the Matrix config leaves a literal '~/.tmux/plugins/' in the server, and
+# upstream's loader would create a directory named "~" from it if the user reloads.
+- name: Prepare running tmux for upstream config
+  command: tmux set-environment -gu TMUX_PLUGIN_MANAGER_PATH
+  register: tmux_unset_plugin_path
+  changed_when: false
+  failed_when:
+    - tmux_unset_plugin_path.rc != 0
+    - "'no server running' not in tmux_unset_plugin_path.stderr"
+    - "'error connecting' not in tmux_unset_plugin_path.stderr"

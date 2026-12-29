@@ -1,0 +1,5 @@
+---
+# Derived from the operator's tmux_config.upstream; not meant to be overridden.
+# Evaluated lazily, so they follow the operator variables loaded in tasks/main.yml.
+tmux_upstream: "{{ tmux_config.upstream | default({}) }}"
+tmux_use_upstream: "{{ tmux_upstream.enabled | default(false) | bool }}"

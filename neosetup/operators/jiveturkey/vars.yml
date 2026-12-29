@@ -295,6 +295,16 @@ shell_functions:
     body: |
       docker run --rm -it -p80:3000 -v "${PWD}:/data" rflathers/postfiledump
 
+# Tmux configuration
+tmux_config:
+  # Use https://github.com/welikechips/.tmux (a fork of Oh My Tmux) as is: its own
+  # colors, prefix Ctrl-b with Ctrl-a as a second one. To take a newer version,
+  # review it and change this commit; nothing follows that repository by itself.
+  upstream:
+    enabled: true
+    repo: "https://github.com/welikechips/.tmux.git"
+    version: "77e73f361688c5fd88d7fa47983bc2cde6a53b2a"  # pragma: allowlist secret
+
 # Tools configuration (extends matrix)
 matrix_greeting: "🚀 Welcome back, JiveTurkey! Let's build something awesome!"
 startup_command: "fastfetch 2>/dev/null || echo '$matrix_greeting'"

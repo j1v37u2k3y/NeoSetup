@@ -146,6 +146,7 @@ shell_config:
 # Tmux configuration schema
 tmux_config:
   optional_fields:
+    - upstream
     - theme
     - prefix
     - terminal
@@ -158,6 +159,21 @@ tmux_config:
     - status_modules
 
   field_types:
+    # Pinned Oh My Tmux repository used instead of the generated configuration.
+    # The validator also requires repo and version when enabled is true.
+    upstream:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          default: false
+        repo:
+          type: string
+          pattern: "^https://"
+        version:
+          type: string
+          pattern: "^[0-9a-f]{40}$"
+
     theme:
       type: string
       enum: [ "matrix", "base", "custom" ]
