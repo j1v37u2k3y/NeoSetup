@@ -59,8 +59,6 @@ tools_config:
 shell_config:
   enable_go_completions: true
   paths:
-    - "$GOPATH/bin"
-    - "$GOROOT/bin"
     - "$HOME/go/bin"
     - "/usr/local/go/bin"
   aliases:
@@ -94,11 +92,9 @@ shell_config:
     "godebug": "dlv debug"
   environment:
     GOPATH: "$HOME/go"
-    GOROOT: "/usr/local/go"
     GO111MODULE: "on"
     GOPROXY: "https://proxy.golang.org,direct"
     GOPRIVATE: ""
-    CGO_ENABLED: "1"
 
 # Go shell functions
 shell_functions:

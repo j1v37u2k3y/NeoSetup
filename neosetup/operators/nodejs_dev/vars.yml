@@ -60,7 +60,6 @@ tools_config:
 shell_config:
   enable_node_completions: true
   paths:
-    - "$HOME/.nvm/versions/node/$(nvm current)/bin"
     - "$HOME/.yarn/bin"
     - "$HOME/.config/yarn/global/node_modules/.bin"
     - "$HOME/.local/share/pnpm"
