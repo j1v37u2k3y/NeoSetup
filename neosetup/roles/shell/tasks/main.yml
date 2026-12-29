@@ -34,6 +34,7 @@
     src: "{{ ansible_env.HOME }}/.{{ neosetup_preferred_shell }}rc"
   register: shell_rc_previous
   failed_when: false
+  no_log: true
 
 # Ensure target shell is installed
 - name: "📦 Install target shell"
