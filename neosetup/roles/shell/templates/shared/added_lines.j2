@@ -4,7 +4,7 @@
   comes last in the file, which is where those steps add their lines.
 #}
 {% set previous = (shell_rc_previous.content | default('') | b64decode).splitlines() %}
-{% for entry in neosetup_rc_lines.values() if entry.enabled | bool %}
+{% for entry in neosetup_rc_lines.values() if entry.enabled | default(true) | bool %}
 {% for line in entry.lines | default([]) if line in previous %}
 {{ line }}
 {% endfor %}

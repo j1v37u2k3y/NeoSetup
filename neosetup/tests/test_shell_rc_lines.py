@@ -35,6 +35,21 @@ FZF = "export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 BUILDKIT = "export DOCKER_BUILDKIT=1"
 JIVETURKEY_LINES = ("export RIPGREP_CONFIG_PATH=", FZF, "export FZF_DEFAULT_OPTS=", BUILDKIT)
 
+# What a newly started shell shows for each feature: an expression, and text in its value.
+FEATURES = {
+    "ripgrep": ("$RIPGREP_CONFIG_PATH", "{home}/.ripgreprc"),
+    "fzf command": ("$FZF_DEFAULT_COMMAND", "fd --type f --hidden"),
+    "fzf options": ("$FZF_DEFAULT_OPTS", "--height 40%"),
+    "buildkit": ("$DOCKER_BUILDKIT", "1"),
+    "pyenv": ("$PYENV_LOADED", "1"),
+    "poetry": ("$POETRY_LOADED", "1"),
+    "nvm": ("$NVM_LOADED", "1"),
+    "go": ("$PATH", "/usr/local/go/bin:{home}/go/bin"),
+    "wsl path": ("$PATH", "/mnt/c/Windows/System32:/mnt/c/Program Files/Git/cmd"),
+    "wsl alias": ("$(alias clip)", "clip.exe"),
+    "wsl browser": ("$BROWSER", "/mnt/c/Program Files/Google/Chrome/"),
+}
+
 
 def rc_tasks(tasks):
     """Yield the tasks, at any depth, that look for or write a shell rc file."""
@@ -106,10 +121,10 @@ class Home:
         lines = self.rc_file.read_text(encoding="utf-8").splitlines()
         return "\n".join(line for line in lines if "Generated:" not in line)
 
-    def value(self, name):
-        """Return a variable as a newly started interactive shell sees it."""
+    def value(self, expression):
+        """Return an expression's value in a newly started interactive shell."""
         result = subprocess.run(  # nosec B603
-            [shutil.which(self.shell), "-ic", f'printf "\\n<%s>" "${name}"'],
+            [shutil.which(self.shell), "-ic", f'printf "\\n<%s>" "{expression}"'],
             env=self.env(),
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -117,6 +132,13 @@ class Home:
             check=False,
         )
         return result.stdout.rpartition("\n<")[2][:-1]
+
+    def features(self):
+        """Return the features that are active in a newly started shell."""
+        values = self.value("|".join(expression for expression, _ in FEATURES.values())).split("|")
+        return {
+            name for (name, (_, text)), value in zip(FEATURES.items(), values) if text.format(home=self.path) in value
+        }
 
 
 @unittest.skipUnless(shutil.which("ansible-playbook"), "needs ansible-playbook")
@@ -154,11 +176,11 @@ class TestShellRcLines(unittest.TestCase):
                 home.run(*steps)
                 self.assertEqual(home.text(), full, f"{steps} changed the file")
             self.assert_once(home, *JIVETURKEY_LINES)
-            self.assertEqual(home.value("DOCKER_BUILDKIT"), "1")
-            self.assertEqual(home.value("RIPGREP_CONFIG_PATH"), f"{home.path}/.ripgreprc")
-            self.assertTrue(home.value("FZF_DEFAULT_OPTS").startswith("--height 40%"))
-            self.assertEqual(home.value("EDITOR"), "mine")
-            self.assertEqual(home.value("LOCAL_LOADED"), "1")
+            self.assertEqual(home.value("$DOCKER_BUILDKIT"), "1")
+            self.assertEqual(home.value("$RIPGREP_CONFIG_PATH"), f"{home.path}/.ripgreprc")
+            self.assertTrue(home.value("$FZF_DEFAULT_OPTS").startswith("--height 40%"))
+            self.assertEqual(home.value("$EDITOR"), "mine")
+            self.assertEqual(home.value("$LOCAL_LOADED"), "1")
             self.assertIn("LOCAL_LOADED", local.read_text(encoding="utf-8"))
 
         self.each_shell(scenario)
@@ -175,21 +197,73 @@ class TestShellRcLines(unittest.TestCase):
 
         self.each_shell(scenario)
 
-    def test_nothing_is_added_for_what_is_absent_or_off(self):
-        """Lines are only kept: never introduced, nor kept once switched off."""
+    def test_nothing_is_added_for_what_is_absent(self):
+        """Lines are only kept, never introduced."""
 
         def scenario(home):
             home.run("shell")
             for name in ("RIPGREP_CONFIG_PATH", "FZF_DEFAULT", "DOCKER_BUILDKIT"):
                 self.assertNotIn(name, home.text())
-            home.run("tools", "docker")
-            home.run("shell", neosetup_set_env_vars=False, docker_buildkit={"enabled": False})
-            self.assertNotIn("FZF_DEFAULT", home.text())
-            self.assertNotIn("DOCKER_BUILDKIT", home.text())
-            home.run("tools")
-            home.operator = "base"
-            home.run("shell")
-            self.assertNotIn("FZF_DEFAULT", home.text())
+
+        self.each_shell(scenario)
+
+    def add_all_lines(self, home):
+        """Run every step that adds lines, and check that a new shell shows them all."""
+        stubs = {
+            ".pyenv/bin/pyenv": "#!/bin/sh\necho PYENV_LOADED=1\n",
+            ".poetry_completion": "POETRY_LOADED=1\n",
+            ".nvm/nvm.sh": "NVM_LOADED=1\n",
+        }
+        for name, content in stubs.items():
+            stub = home.path / name
+            stub.parent.mkdir(parents=True, exist_ok=True)
+            stub.write_text(content, encoding="utf-8")
+            stub.chmod(0o755)
+        home.run("shell")
+        self.assertEqual(home.features(), set())
+        home.run(*WRITERS)
+        self.assertEqual(home.features(), set(FEATURES))
+
+    def test_kept_for_another_operator_or_skipped_steps(self):
+        """Leaving a tool or a step out of a run does not remove its lines."""
+
+        def scenario(home):
+            self.add_all_lines(home)
+            for extra in (
+                {"neosetup_operator": "base"},
+                {"neosetup_install_packages": False, "neosetup_install_docker": False},
+            ):
+                home.run("shell", **extra)
+                self.assertEqual(home.features(), set(FEATURES), extra)
+
+        self.each_shell(scenario)
+
+    def test_dropped_when_the_feature_is_off(self):
+        """A feature's own setting removes its lines, and only those."""
+        cases = (
+            (
+                {
+                    "neosetup_set_env_vars": False,
+                    "wsl_config": {"enable_windows_path_integration": False},
+                },
+                {"ripgrep", "fzf command", "fzf options", "wsl path"},
+            ),
+            (
+                {
+                    "docker_buildkit": {"enabled": False},
+                    "wsl_config": {"configure_windows_integration": False},
+                },
+                {"buildkit", "wsl alias", "wsl browser"},
+            ),
+        )
+
+        def scenario(home):
+            self.add_all_lines(home)
+            full = home.rc_file.read_text(encoding="utf-8")
+            for extra, dropped in cases:
+                home.rc_file.write_text(full, encoding="utf-8")
+                home.run("shell", **extra)
+                self.assertEqual(home.features(), set(FEATURES) - dropped, extra)
 
         self.each_shell(scenario)
 
@@ -208,7 +282,7 @@ class TestShellRcLines(unittest.TestCase):
         self.each_shell(scenario, operator)
 
     def test_custom_installers(self):
-        """The Go, nvm, pyenv and Poetry lines, for an operator that adds those tools."""
+        """The Go, nvm, pyenv and Poetry lines."""
         tools = ("pyenv", "poetry", "nvm", "go")
         lines = (
             "export PYENV_ROOT=",
@@ -223,8 +297,7 @@ class TestShellRcLines(unittest.TestCase):
             'export PATH="$PATH:/usr/local/go/bin',
             "# END NEOSETUP GO",
         )
-        extra = {"tools_config": {"additional_tools": list(tools)}}
-        self.check_operator("matrix", tools, *lines, **extra)
+        self.check_operator("matrix", tools, *lines)
 
     def test_windows_wsl(self):
         """The WSL2 step's lines."""

@@ -35,9 +35,6 @@
   register: shell_rc_previous
   failed_when: false
 
-- name: "🧩 Resolve this operator's tools"
-  include_tasks: "{{ role_path }}/../tools/tasks/resolve_tools.yml"
-
 # Ensure target shell is installed
 - name: "📦 Install target shell"
   include_tasks: "install_shell.yml"
