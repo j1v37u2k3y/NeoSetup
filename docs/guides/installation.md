@@ -140,6 +140,8 @@ Choose your reality with different operator configurations:
 **Includes**: Everything from `matrix` plus:
 
 - Networking tools (nmap, netcat)
+- [Oh My Tmux](./configuration.md#tmux-configuration) (prefix `Ctrl-b` or `Ctrl-a`) instead of the Matrix tmux
+  configuration
 - Docker-based security helper functions (impacket, metasploit, SMB/HTTP servers, etc. — these run tools
   from containers, so no host install is required)
 - Power-user aliases and productivity functions

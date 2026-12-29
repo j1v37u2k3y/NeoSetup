@@ -109,6 +109,9 @@ tmux_config:
     resurrect: true
 ```
 
+To use a pinned Oh My Tmux repository instead of these settings, see `tmux_config.upstream` in the
+[Configuration Guide](../guides/configuration.md#tmux-configuration).
+
 #### Tools Configuration
 
 ```yaml

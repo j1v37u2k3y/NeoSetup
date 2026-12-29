@@ -1,0 +1,156 @@
+---
+# Use a pinned Oh My Tmux repository as the tmux configuration.
+#
+# Everything that needs the network happens before any of the user's files are
+# touched: if a fetch fails, the play stops and the current configuration stays.
+
+- name: "🔍 Check the upstream tmux settings"
+  assert:
+    that:
+      - tmux_upstream.repo | default('') is match('https://')
+      - tmux_upstream.version | default('') | string is match('[0-9a-f]{40}$')
+    fail_msg: "tmux_config.upstream needs repo (https URL) and version (full 40-character commit)"
+    quiet: true
+
+# Upstream's configuration stops tmux when perl is missing, and fetching needs it too.
+- name: "🔍 Check if perl is installed"
+  command: perl -v
+  register: tmux_perl_check
+  failed_when: false
+  changed_when: false
+
+- name: "📦 Install perl on Linux"
+  package:
+    name: perl
+    state: present
+  become: yes
+  when:
+    - ansible_os_family != "Darwin"
+    - tmux_perl_check.rc | default(0) != 0
+
+# The script never prompts and gives up after tmux_upstream_fetch_timeout seconds.
+- name: "🌐 Fetch the pinned tmux configuration"
+  shell:
+    cmd: "{{ lookup('file', 'fetch_repo.sh') }}"
+  environment:
+    REPO_URL: "{{ tmux_upstream.repo }}"
+    DEST: "{{ tmux_upstream_dir }}"
+    VERSION: "{{ tmux_upstream.version }}"
+    ASIDE_DIR: "{{ tmux_upstream_aside_dir }}"
+    TIME_LIMIT: "{{ tmux_upstream_fetch_timeout | string }}"
+  register: tmux_upstream_fetch
+  changed_when: "'FETCHED' in tmux_upstream_fetch.stdout | default('')"
+  failed_when: false  # reported by the next task, without the whole script in the message
+
+- name: "🚨 Stop if the tmux configuration could not be fetched"
+  fail:
+    msg: |
+      Could not fetch {{ tmux_upstream.repo }} at {{ tmux_upstream.version }}:
+      {{ tmux_upstream_fetch.stderr | default(tmux_upstream_fetch.msg | default(''), true) }}
+      Your existing tmux configuration was not changed. Run this again to retry.
+  when: tmux_upstream_fetch.rc | default(0) != 0
+
+- name: "🔍 Read the fetched .tmux.conf.local"
+  slurp:
+    src: "{{ tmux_upstream_dir }}/.tmux.conf.local"
+  register: tmux_upstream_local
+  failed_when:
+    - tmux_upstream_local is failed
+    - not ansible_check_mode
+
+# Upstream's loader installs plugins only when tpm itself is missing, so on a machine
+# that already has tpm the new ones would never arrive. Fetching them here covers
+# both cases. Plugins that are already installed are left at the version they have.
+- name: "🔌 Fetch tpm and the tmux plugins"
+  shell:
+    cmd: "{{ lookup('file', 'fetch_repo.sh') }}"
+  environment:
+    REPO_URL: "https://github.com/{{ item }}"
+    DEST: "{{ ansible_env.HOME }}/.tmux/plugins/{{ item | basename }}"
+    VERSION: ""
+    ASIDE_DIR: "{{ tmux_upstream_aside_dir }}"
+    TIME_LIMIT: "{{ tmux_upstream_fetch_timeout | string }}"
+  loop: >-
+    {{ ['tmux-plugins/tpm'] + (tmux_upstream_local.content | default('') | b64decode
+       | regex_findall('(?m)^set -g @plugin [\x27"]([^\x27"]+)[\x27"]')) }}
+  register: tmux_plugin_fetch
+  changed_when: "'FETCHED' in tmux_plugin_fetch.stdout | default('')"
+  failed_when: false  # reported by the next task, once every plugin has been tried
+
+- name: "🚨 Stop if a tmux plugin could not be fetched"
+  fail:
+    msg: |
+      {% for result in tmux_plugin_fetch.results if result.rc | default(0) != 0 %}
+      Could not fetch {{ result.item }}: {{ result.stderr | default(result.msg | default(''), true) }}
+      {% endfor %}
+      Your existing tmux configuration was not changed. Run this again to retry.
+  when: tmux_plugin_fetch.results | map(attribute='rc', default=0) | select('ne', 0) | list | length > 0
+
+- name: "🔍 Look at the tmux configuration files"
+  stat:
+    path: "{{ item }}"
+    follow: true
+  loop:
+    - "{{ ansible_env.HOME }}/.tmux.conf"
+    - "{{ ansible_env.HOME }}/.tmux.conf.local"
+    - "{{ tmux_upstream_dir }}/.tmux.conf.local"
+  register: tmux_files
+
+- name: "🔍 Look at where .tmux.conf points"
+  stat:
+    path: "{{ ansible_env.HOME }}/.tmux.conf"
+  register: tmux_conf_link
+
+# Always done, whatever neosetup_backup_configs says: these files may hold the
+# user's own edits. Nothing is backed up when nothing is about to be replaced.
+- name: "💾 Back up the existing .tmux.conf"
+  copy:
+    src: "{{ ansible_env.HOME }}/.tmux.conf"
+    dest: "{{ ansible_env.HOME }}/.tmux.conf.backup.{{ ansible_date_time.epoch }}"
+    remote_src: true
+    mode: preserve
+  when:
+    - tmux_files.results[0].stat.exists
+    - tmux_conf_link.stat.lnk_target | default('') != tmux_upstream_dir + '/.tmux.conf'
+  register: tmux_conf_backup
+
+- name: "💾 Back up the existing .tmux.conf.local"
+  copy:
+    src: "{{ ansible_env.HOME }}/.tmux.conf.local"
+    dest: "{{ ansible_env.HOME }}/.tmux.conf.local.backup.{{ ansible_date_time.epoch }}"
+    remote_src: true
+    mode: preserve
+  when:
+    - tmux_files.results[1].stat.exists
+    - tmux_files.results[1].stat.checksum != tmux_files.results[2].stat.checksum | default('')
+  register: tmux_local_backup
+
+- name: "⚙️ Install upstream's .tmux.conf.local"
+  copy:
+    src: "{{ tmux_upstream_dir }}/.tmux.conf.local"
+    dest: "{{ ansible_env.HOME }}/.tmux.conf.local"
+    remote_src: true
+    mode: '0644'
+  when: tmux_files.results[2].stat.exists or not ansible_check_mode
+
+- name: "🔗 Link .tmux.conf to the pinned configuration"
+  file:
+    src: "{{ tmux_upstream_dir }}/.tmux.conf"
+    dest: "{{ ansible_env.HOME }}/.tmux.conf"
+    state: link
+    force: true
+  notify: Prepare running tmux for upstream config
+
+- name: "✅ Upstream tmux configuration complete"
+  debug:
+    msg: |
+      🎭 Tmux uses {{ tmux_upstream.repo }} at {{ tmux_upstream.version[:12] }}
+      ⌨️ Prefix: Ctrl-b, or Ctrl-a
+      📝 Your own settings: ~/.tmux.conf.local (a rerun backs up and replaces an edited file)
+      🔄 If tmux is already running, close it completely and start it again
+      {% if tmux_conf_backup is changed %}
+      💾 Previous config: {{ tmux_conf_backup.dest }}
+      {% endif %}
+      {% if tmux_local_backup is changed %}
+      💾 Previous .tmux.conf.local: {{ tmux_local_backup.dest }}
+      {% endif %}
