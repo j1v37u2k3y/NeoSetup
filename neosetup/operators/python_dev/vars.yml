@@ -85,26 +85,26 @@ shell_config:
     - "$HOME/.poetry/bin"
     - "$HOME/.local/bin"
   aliases:
-    - { alias: "py", command: "python" }
-    - { alias: "py3", command: "python3" }
-    - { alias: "pip", command: "python -m pip" }
-    - { alias: "venv", command: "python -m venv" }
-    - { alias: "activate", command: "source venv/bin/activate" }
-    - { alias: "deactivate", command: "deactivate" }
-    - { alias: "pytest", command: "python -m pytest" }
-    - { alias: "mypy", command: "python -m mypy" }
-    - { alias: "black", command: "python -m black" }
-    - { alias: "isort", command: "python -m isort" }
-    - { alias: "flake8", command: "python -m flake8" }
-    - { alias: "pyclean", command: "find . -type f -name '*.pyc' -delete && find . -type d -name '__pycache__' -delete" }
-    - { alias: "pyserver", command: "python -m http.server" }
-    - { alias: "pyjson", command: "python -m json.tool" }
+    "py": "python"
+    "py3": "python3"
+    "pip": "python -m pip"
+    "venv": "python -m venv"
+    "activate": "source venv/bin/activate"
+    "deactivate": "deactivate"
+    "pytest": "python -m pytest"
+    "mypy": "python -m mypy"
+    "black": "python -m black"
+    "isort": "python -m isort"
+    "flake8": "python -m flake8"
+    "pyclean": "find . -type f -name '*.pyc' -delete && find . -type d -name '__pycache__' -delete"
+    "pyserver": "python -m http.server"
+    "pyjson": "python -m json.tool"
   environment:
-    - { var: "PYENV_ROOT", value: "$HOME/.pyenv" }
-    - { var: "POETRY_HOME", value: "$HOME/.poetry" }
-    - { var: "PYTHONDONTWRITEBYTECODE", value: "1" }
-    - { var: "PYTHONUNBUFFERED", value: "1" }
-    - { var: "PIP_REQUIRE_VIRTUALENV", value: "true" }
+    PYENV_ROOT: "$HOME/.pyenv"
+    POETRY_HOME: "$HOME/.poetry"
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTHONUNBUFFERED: "1"
+    PIP_REQUIRE_VIRTUALENV: "true"
 
 # Python shell functions
 shell_functions:
