@@ -303,16 +303,17 @@ additional_packages:
   - name: "pandas"
     description: "Data manipulation library"
 
-# Custom aliases
-shell_aliases:
-  - { alias: "jlab", command: "jupyter lab" }
-  - { alias: "jnb", command: "jupyter notebook" }
+# Custom aliases (a name -> command map)
+shell_config:
+  aliases:
+    jlab: "jupyter lab"
+    jnb: "jupyter notebook"
 
 # Custom functions
 shell_functions:
   - name: "data_env"
     description: "Activate data science environment"
-    definition: |
+    body: |
       echo "🔬 Activating data science environment..."
       conda activate datascience
 ```

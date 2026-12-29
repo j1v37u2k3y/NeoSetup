@@ -42,6 +42,12 @@ _TYPE_CHECKS = {
 }
 
 
+# Fields the schema declares as objects but that shipped operators also write as a
+# list. Every other object field must be a mapping: the roles call ``.items()`` or
+# ``combine()`` on them and fail on a list.
+_LIST_TOLERATED_FIELDS = ("tmux_config.plugins",)
+
+
 def _type_matches(expected_type: str, value: Any) -> bool:
     """Return True when value matches the given schema type."""
     checker = _TYPE_CHECKS.get(expected_type)
@@ -220,9 +226,7 @@ class OperatorValidator:
             )
             return False
 
-        # The schema declares some list-valued fields (e.g. tmux plugins) as
-        # objects; tolerate the list form rather than emit a false positive.
-        if expected_type == "object" and isinstance(value, list):
+        if expected_type == "object" and isinstance(value, list) and field_name in _LIST_TOLERATED_FIELDS:
             return False
 
         if not _type_matches(expected_type, value):
