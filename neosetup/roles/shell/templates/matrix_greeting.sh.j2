@@ -230,7 +230,25 @@ _matrix_show_greeting() {
     printf "%b\n" "${C_GREEN}│${C_RESET} Uptime: ${C_BRIGHT_GREEN}$(uptime | sed 's/.*up \([^,]*\),.*/\1/' | xargs)${C_RESET}"
 {% if neosetup_operator == 'jiveturkey' %}
     printf "%b\n" "${C_GREEN}│${C_RESET} Docker: ${C_BRIGHT_GREEN}$(docker --version 2>/dev/null | cut -d' ' -f3 | tr -d ',' || echo 'N/A')${C_RESET}"
-    printf "%b\n" "${C_GREEN}│${C_RESET} Memory: ${C_BRIGHT_GREEN}$(free -h 2>/dev/null | awk '/^Mem:/ {print $3"/"$2}' || vm_stat 2>/dev/null | awk '/Pages active/ {printf "%.1fG", $3*4096/1073741824}' || echo 'N/A')${C_RESET}"
+    # awk exits 0 on empty input, so test the value rather than chaining with ||
+    local memory
+    memory=$(free -h 2>/dev/null | awk '/^Mem:/ {print $3"/"$2}')
+    if [[ -z "$memory" ]]; then
+        # macOS: used = app memory (anonymous - purgeable) + wired + compressed
+        memory=$({ sysctl -n hw.memsize; vm_stat; } 2>/dev/null | awk '
+            function human(b) { b /= 1073741824; return sprintf(b < 9.95 ? "%.1fGi" : "%.0fGi", b) }
+            NR == 1 { total = $1 + 0 }
+            /page size of/ { page = $8 }
+            /^Anonymous pages/ { anon = $NF }
+            /^Pages purgeable/ { purgeable = $NF }
+            /^Pages wired down/ { wired = $NF }
+            /^Pages occupied by compressor/ { compressed = $NF }
+            END {
+                if (total > 0 && page > 0 && anon > 0)
+                    print human((anon - purgeable + wired + compressed) * page) "/" human(total)
+            }')
+    fi
+    printf "%b\n" "${C_GREEN}│${C_RESET} Memory: ${C_BRIGHT_GREEN}${memory:-N/A}${C_RESET}"
 {% endif %}
     printf "%b\n" "${C_GREEN}╰──────────────────────────────────────────────────────────────╯${C_RESET}"
     echo ""
