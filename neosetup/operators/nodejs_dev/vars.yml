@@ -163,7 +163,7 @@ shell_functions:
         echo "Removing: $dir"
         rm -rf "$dir"
         ((count++))
-      done < <(find . -name "node_modules" -type d -prune)
+      done < <(command find . -name "node_modules" -type d -prune)
       echo "Removed $count node_modules directories"
 
   - name: "node-outdated"

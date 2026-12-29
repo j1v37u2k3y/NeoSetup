@@ -90,13 +90,12 @@ shell_config:
     "pip": "python -m pip"
     "venv": "python -m venv"
     "activate": "source venv/bin/activate"
-    "deactivate": "deactivate"
     "pytest": "python -m pytest"
     "mypy": "python -m mypy"
     "black": "python -m black"
     "isort": "python -m isort"
     "flake8": "python -m flake8"
-    "pyclean": "find . -type f -name '*.pyc' -delete && find . -type d -name '__pycache__' -delete"
+    "pyclean": "command find . -type f -name '*.pyc' -delete && command find . -type d -name '__pycache__' -delete"
     "pyserver": "python -m http.server"
     "pyjson": "python -m json.tool"
   environment:
@@ -158,7 +157,7 @@ shell_functions:
   - name: "pylint-all"
     description: "Run pylint on all Python files in current directory"
     body: |
-      find . -name "*.py" | xargs python -m pylint
+      command find . -name "*.py" | xargs python -m pylint
 
   - name: "pyformat"
     description: "Format Python code with black and isort"
