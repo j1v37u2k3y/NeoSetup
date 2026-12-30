@@ -31,6 +31,10 @@ make dry-run OPERATOR=matrix
 
 Ansible is idempotent — re-running an install converges to the same state rather than stacking changes.
 
+The shell step rewrites the whole `~/.zshrc` or `~/.bashrc`. It keeps the lines that NeoSetup's own tools and
+Docker steps added, so `make shell` is safe to run by itself, but not lines you added by hand. Put those in
+`~/.zshrc.local` or `~/.bashrc.local`, which NeoSetup loads and does not change.
+
 ### What's the difference between NeoSetup and just copying someone's dotfiles?
 
 Operators, idempotency, and multi-OS support. You pick a level of customization, it inherits sane defaults,

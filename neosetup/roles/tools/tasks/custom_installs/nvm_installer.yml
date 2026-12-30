@@ -25,11 +25,8 @@
       blockinfile:
         path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
         create: yes
-        marker: "# {mark} NEOSETUP NVM"
-        block: |
-          export NVM_DIR="$HOME/.nvm"
-          [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-          [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+        marker: "# {mark} NEOSETUP {{ neosetup_rc_lines.nvm.marker }}"
+        block: "{{ neosetup_rc_lines.nvm.block }}"
 
     - name: "🔧 Install configured Node.js version(s)"
       shell: |

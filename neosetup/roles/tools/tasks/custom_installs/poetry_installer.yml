@@ -16,6 +16,7 @@
       args:
         creates: "{{ ansible_env.HOME }}/.local/bin/poetry"
 
+    # Not in neosetup_rc_lines: the shell role's template has this same line.
     - name: "📝 Add Poetry to shell PATH"
       lineinfile:
         path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
@@ -34,9 +35,16 @@
       shell: |
         export PATH="$HOME/.local/bin:$PATH"
         poetry completions {{ ansible_env.SHELL | default('/bin/bash', true) | basename }} > {{ ansible_env.HOME }}/.poetry_completion
-        echo 'source ~/.poetry_completion' >> {{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc
       when: poetry_check.rc != 0
       ignore_errors: yes
+
+    - name: "📝 Load Poetry completion from shell rc"
+      lineinfile:
+        path: "{{ ansible_env.HOME }}/.{{ ansible_env.SHELL | default('/bin/bash', true) | basename }}rc"
+        line: "{{ item }}"
+        create: yes
+      loop: "{{ neosetup_rc_lines.poetry.lines }}"
+      when: poetry_check.rc != 0
 
 - name: "✅ Poetry installation complete"
   debug:

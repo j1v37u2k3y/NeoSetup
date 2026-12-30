@@ -330,10 +330,11 @@ shell_functions:
 ### Running Tests
 
 ```bash
-# Primary test suite (the working entry point)
+# Primary test suites (the working entry points)
 python3 tests/test_operator_validation.py    # Operator tests
+python3 tests/test_shell_rc_lines.py         # Shell rc lines survive a shell-only run (needs Ansible)
 
-# Note: `make test` calls molecule, but no molecule scenarios exist yet — use the command above.
+# Note: `make test` calls molecule, but no molecule scenarios exist yet — use the commands above.
 
 # Specific test types
 make lint                                    # Code quality (ansible-lint + yamllint)
