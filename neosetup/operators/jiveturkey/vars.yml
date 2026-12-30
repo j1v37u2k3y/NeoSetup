@@ -106,8 +106,10 @@ shell_config:
     "dexec": "docker exec -it"
     "dlogs": "docker logs -f --tail 100"
     "dprune": "docker system prune -af"
-    "dstop": "docker stop $(docker ps -q)"
-    "drm": "docker rm $(docker ps -aq)"
+    # Pipe instead of $(...): the template double-quotes aliases, so $(...) would
+    # run at shell start. xargs -I runs nothing on empty input on macOS and Linux.
+    "dstop": "docker ps -q | xargs -P 10 -I{} docker stop {}"
+    "drm": "docker ps -aq --filter status=exited --filter status=created --filter status=dead | xargs -I{} docker rm {}"
 
     # Kubernetes ninja
     "k": "kubectl"
