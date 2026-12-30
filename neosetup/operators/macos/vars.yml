@@ -54,11 +54,11 @@ shell_config:
     - "/usr/local/bin"
     - "/usr/local/sbin"
   aliases:
-    - { alias: "brewup", command: "brew update && brew upgrade && brew cleanup" }
-    - { alias: "cask", command: "brew install --cask" }
-    - { alias: "services", command: "brew services" }
-    - { alias: "showfiles", command: "defaults write com.apple.finder AppleShowAllFiles YES; killall Finder" }
-    - { alias: "hidefiles", command: "defaults write com.apple.finder AppleShowAllFiles NO; killall Finder" }
+    "brewup": "brew update && brew upgrade && brew cleanup"
+    "cask": "brew install --cask"
+    "services": "brew services"
+    "showfiles": "defaults write com.apple.finder AppleShowAllFiles YES; killall Finder"
+    "hidefiles": "defaults write com.apple.finder AppleShowAllFiles NO; killall Finder"
 
 # Tmux configuration for macOS
 tmux_config:

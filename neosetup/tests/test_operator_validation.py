@@ -125,6 +125,28 @@ class TestOperatorValidation(unittest.TestCase):
         self.assertEqual(len(plugin_errors), 1, "oh_my_zsh_plugins (str) should be an array-type error")
         self.assertIn("must be an array", plugin_errors[0].message)
 
+    def test_list_rejected_where_mapping_expected(self):
+        """aliases and environment written as lists are flagged; the shell role needs mappings"""
+        cases = {
+            "aliases": [{"alias": "py", "command": "python"}],
+            "environment": [{"var": "NODE_ENV", "value": "development"}],
+        }
+        for field, value in cases.items():
+            with self.subTest(field=field):
+                test_operator = self.base_operator()
+                test_operator["shell_config"][field] = value
+
+                field_errors = errors_for(self.validate(test_operator), f"shell_config.{field}")
+                self.assertEqual(len(field_errors), 1, f"{field} (list) should be an object-type error")
+                self.assertIn("must be an object, got list", field_errors[0].message)
+
+    def test_tmux_plugins_list_accepted(self):
+        """tmux plugins is the one object field that may also be a list"""
+        test_operator = self.base_operator()
+        test_operator["tmux_config"] = {"plugins": ["tmux-plugins/tpm"]}
+
+        self.assertEqual(errors_of(self.validate(test_operator)), [])
+
     def test_pattern_validation(self):
         """Test pattern validation for operator name"""
         invalid_operator = self.base_operator()
@@ -419,8 +441,11 @@ class TestValidationIntegration(unittest.TestCase):
         self.operators_dir = Path(__file__).parent.parent / "operators"
 
     def test_existing_operators_valid(self):
-        """Test that the core operators validate cleanly"""
-        operators_to_test = ["base", "matrix", "jiveturkey"]
+        """Test that every shipped operator validates cleanly"""
+        spine_file = self.operators_dir.parent / "group_vars" / "all" / "operators.yml"
+        operators_to_test = yaml.safe_load(spine_file.read_text(encoding="utf-8"))["available_operators"]
+        shipped = {path.parent.name for path in self.operators_dir.glob("*/vars.yml")}
+        self.assertEqual(set(operators_to_test), shipped)
 
         for operator_name in operators_to_test:
             with self.subTest(operator=operator_name):

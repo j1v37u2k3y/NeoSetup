@@ -60,50 +60,48 @@ tools_config:
 shell_config:
   enable_node_completions: true
   paths:
-    - "$HOME/.nvm/versions/node/$(nvm current)/bin"
     - "$HOME/.yarn/bin"
     - "$HOME/.config/yarn/global/node_modules/.bin"
     - "$HOME/.local/share/pnpm"
-    - "./node_modules/.bin"
   aliases:
     # Package managers
-    - { alias: "ni", command: "npm install" }
-    - { alias: "nid", command: "npm install --save-dev" }
-    - { alias: "nig", command: "npm install -g" }
-    - { alias: "nr", command: "npm run" }
-    - { alias: "nrs", command: "npm run start" }
-    - { alias: "nrb", command: "npm run build" }
-    - { alias: "nrt", command: "npm run test" }
-    - { alias: "nrd", command: "npm run dev" }
-    - { alias: "nrl", command: "npm run lint" }
+    "ni": "npm install"
+    "nid": "npm install --save-dev"
+    "nig": "npm install -g"
+    "nr": "npm run"
+    "nrs": "npm run start"
+    "nrb": "npm run build"
+    "nrt": "npm run test"
+    "nrd": "npm run dev"
+    "nrl": "npm run lint"
     # Yarn aliases
-    - { alias: "y", command: "yarn" }
-    - { alias: "ya", command: "yarn add" }
-    - { alias: "yad", command: "yarn add --dev" }
-    - { alias: "yr", command: "yarn run" }
-    - { alias: "ys", command: "yarn start" }
-    - { alias: "yb", command: "yarn build" }
-    - { alias: "yt", command: "yarn test" }
-    - { alias: "yd", command: "yarn dev" }
+    "y": "yarn"
+    "ya": "yarn add"
+    "yad": "yarn add --dev"
+    "yr": "yarn run"
+    "ys": "yarn start"
+    "yb": "yarn build"
+    "yt": "yarn test"
+    "yd": "yarn dev"
     # pnpm aliases
-    - { alias: "p", command: "pnpm" }
-    - { alias: "pa", command: "pnpm add" }
-    - { alias: "pad", command: "pnpm add -D" }
-    - { alias: "pr", command: "pnpm run" }
-    - { alias: "prs", command: "pnpm start" }
-    - { alias: "prb", command: "pnpm build" }
-    - { alias: "prt", command: "pnpm test" }
-    - { alias: "prd", command: "pnpm dev" }
+    "p": "pnpm"
+    "pa": "pnpm add"
+    "pad": "pnpm add -D"
+    "pr": "pnpm run"
+    "prs": "pnpm start"
+    "prb": "pnpm build"
+    "prt": "pnpm test"
+    "prd": "pnpm dev"
     # Node utilities
-    - { alias: "node-version", command: "node --version && npm --version" }
-    - { alias: "ncu", command: "npx npm-check-updates" }
-    - { alias: "ncui", command: "npx npm-check-updates -i" }
-    - { alias: "killnode", command: "pkill -f node" }
-    - { alias: "rmnode", command: "rm -rf node_modules package-lock.json yarn.lock pnpm-lock.yaml" }
+    "node-version": "node --version && npm --version"
+    "ncu": "npx npm-check-updates"
+    "ncui": "npx npm-check-updates -i"
+    "killnode": "pkill -f node"
+    "rmnode": "rm -rf node_modules package-lock.json yarn.lock pnpm-lock.yaml"
   environment:
-    - { var: "NVM_DIR", value: "$HOME/.nvm" }
-    - { var: "NODE_ENV", value: "development" }
-    - { var: "PNPM_HOME", value: "$HOME/.local/share/pnpm" }
+    NVM_DIR: "$HOME/.nvm"
+    NODE_ENV: "development"
+    PNPM_HOME: "$HOME/.local/share/pnpm"
 
 # Node.js shell functions
 shell_functions:
@@ -164,7 +162,7 @@ shell_functions:
         echo "Removing: $dir"
         rm -rf "$dir"
         ((count++))
-      done < <(find . -name "node_modules" -type d -prune)
+      done < <(command find . -name "node_modules" -type d -prune)
       echo "Removed $count node_modules directories"
 
   - name: "node-outdated"

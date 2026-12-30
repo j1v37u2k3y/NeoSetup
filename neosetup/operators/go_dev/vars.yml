@@ -59,46 +59,42 @@ tools_config:
 shell_config:
   enable_go_completions: true
   paths:
-    - "$GOPATH/bin"
-    - "$GOROOT/bin"
     - "$HOME/go/bin"
     - "/usr/local/go/bin"
   aliases:
     # Go commands
-    - { alias: "gob", command: "go build" }
-    - { alias: "gor", command: "go run" }
-    - { alias: "got", command: "go test" }
-    - { alias: "gotv", command: "go test -v" }
-    - { alias: "gotc", command: "go test -cover" }
-    - { alias: "gotr", command: "go test -race" }
-    - { alias: "gotb", command: "go test -bench=." }
-    - { alias: "gof", command: "go fmt ./..." }
-    - { alias: "goi", command: "goimports -w ." }
-    - { alias: "gov", command: "go vet ./..." }
-    - { alias: "gom", command: "go mod" }
-    - { alias: "gomt", command: "go mod tidy" }
-    - { alias: "gomu", command: "go mod download" }
-    - { alias: "gomv", command: "go mod verify" }
-    - { alias: "gog", command: "go get" }
-    - { alias: "gogu", command: "go get -u" }
+    "gob": "go build"
+    "gor": "go run"
+    "got": "go test"
+    "gotv": "go test -v"
+    "gotc": "go test -cover"
+    "gotr": "go test -race"
+    "gotb": "go test -bench=."
+    "gof": "go fmt ./..."
+    "goi": "goimports -w ."
+    "gov": "go vet ./..."
+    "gom": "go mod"
+    "gomt": "go mod tidy"
+    "gomu": "go mod download"
+    "gomv": "go mod verify"
+    "gog": "go get"
+    "gogu": "go get -u"
     # Linting
-    - { alias: "golint", command: "golangci-lint run" }
-    - { alias: "golintfix", command: "golangci-lint run --fix" }
+    "golint": "golangci-lint run"
+    "golintfix": "golangci-lint run --fix"
     # Build variants
-    - { alias: "gobuild-linux", command: "GOOS=linux GOARCH=amd64 go build" }
-    - { alias: "gobuild-mac", command: "GOOS=darwin GOARCH=amd64 go build" }
-    - { alias: "gobuild-win", command: "GOOS=windows GOARCH=amd64 go build" }
-    - { alias: "gobuild-arm", command: "GOOS=linux GOARCH=arm64 go build" }
+    "gobuild-linux": "GOOS=linux GOARCH=amd64 go build"
+    "gobuild-mac": "GOOS=darwin GOARCH=amd64 go build"
+    "gobuild-win": "GOOS=windows GOARCH=amd64 go build"
+    "gobuild-arm": "GOOS=linux GOARCH=arm64 go build"
     # Development
-    - { alias: "gowatch", command: "air" }
-    - { alias: "godebug", command: "dlv debug" }
+    "gowatch": "air"
+    "godebug": "dlv debug"
   environment:
-    - { var: "GOPATH", value: "$HOME/go" }
-    - { var: "GOROOT", value: "/usr/local/go" }
-    - { var: "GO111MODULE", value: "on" }
-    - { var: "GOPROXY", value: "https://proxy.golang.org,direct" }
-    - { var: "GOPRIVATE", value: "" }
-    - { var: "CGO_ENABLED", value: "1" }
+    GOPATH: "$HOME/go"
+    GO111MODULE: "on"
+    GOPROXY: "https://proxy.golang.org,direct"
+    GOPRIVATE: ""
 
 # Go shell functions
 shell_functions:
@@ -206,7 +202,7 @@ shell_functions:
     description: "Show direct dependencies and their licenses"
     body: |
       echo "Direct dependencies:"
-      go list -m -f '{{.Path}} {{.Version}}' all | tail -n +2
+      go list -m -f '{% raw %}{{.Path}} {{.Version}}{% endraw %}' all | tail -n +2
       echo ""
       echo "Run 'go mod graph' for full dependency graph"
 

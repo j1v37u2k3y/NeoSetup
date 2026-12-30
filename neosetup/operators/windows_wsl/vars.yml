@@ -55,14 +55,13 @@ shell_config:
     - "/mnt/c/Program Files/Git/cmd"
     - "/mnt/c/Users/$USER/AppData/Local/Programs/Microsoft VS Code/bin"
   aliases:
-    - { alias: "cmd", command: "cmd.exe" }
-    - { alias: "powershell", command: "powershell.exe" }
-    - { alias: "code", command: "code.exe" }
-    - { alias: "explorer", command: "explorer.exe" }
-    - { alias: "clip", command: "clip.exe" }
+    "cmd": "cmd.exe"
+    "powershell": "powershell.exe"
+    "explorer": "explorer.exe"
+    "clip": "clip.exe"
   environment:
-    - { var: "BROWSER", value: "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" }
-    - { var: "WSL_UTF8", value: "1" }
+    BROWSER: "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
+    WSL_UTF8: "1"
 
 # Tmux configuration for WSL2
 tmux_config:

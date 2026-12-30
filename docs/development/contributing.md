@@ -144,7 +144,7 @@ NeoSetup uses a **hybrid prefix convention**. This is intentional — the prefix
 - **Be consistent within a role.** Don't mix `docker_` and `docker_config_` for the same concept — pick one
   and stick to it.
 - **Operator vars follow the same rule.** Values an operator sets that a role consumes should match that
-  role's prefix (e.g. an operator setting `shell_aliases` for the `shell` role).
+  role's prefix (e.g. an operator setting `shell_functions` for the `shell` role).
 
 ```yaml
 # ✅ Good - scope is obvious from the prefix
@@ -303,16 +303,17 @@ additional_packages:
   - name: "pandas"
     description: "Data manipulation library"
 
-# Custom aliases
-shell_aliases:
-  - { alias: "jlab", command: "jupyter lab" }
-  - { alias: "jnb", command: "jupyter notebook" }
+# Custom aliases (a name -> command map)
+shell_config:
+  aliases:
+    jlab: "jupyter lab"
+    jnb: "jupyter notebook"
 
 # Custom functions
 shell_functions:
   - name: "data_env"
     description: "Activate data science environment"
-    definition: |
+    body: |
       echo "🔬 Activating data science environment..."
       conda activate datascience
 ```
