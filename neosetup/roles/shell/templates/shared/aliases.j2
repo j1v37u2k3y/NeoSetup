@@ -54,21 +54,21 @@ unalias ls ll la tree l lsa 2>/dev/null
 # macOS uses -G for color
 ls() {
   if command -v eza &>/dev/null; then
-    eza --color=always --group-directories-first --icons "$@"
+    eza --color=always --group-directories-first --icons=auto "$@"
   else
     command ls -G "$@"
   fi
 }
 ll() {
   if command -v eza &>/dev/null; then
-    eza -l --color=always --group-directories-first --icons "$@"
+    eza -l --color=always --group-directories-first --icons=auto "$@"
   else
     command ls -lhG "$@"
   fi
 }
 la() {
   if command -v eza &>/dev/null; then
-    eza -la --color=always --group-directories-first --icons "$@"
+    eza -la --color=always --group-directories-first --icons=auto "$@"
   else
     command ls -lAhG "$@"
   fi
@@ -77,21 +77,21 @@ la() {
 # Linux uses --color=auto
 ls() {
   if command -v eza &>/dev/null; then
-    eza --color=always --group-directories-first --icons "$@"
+    eza --color=always --group-directories-first --icons=auto "$@"
   else
     command ls --color=auto "$@"
   fi
 }
 ll() {
   if command -v eza &>/dev/null; then
-    eza -l --color=always --group-directories-first --icons "$@"
+    eza -l --color=always --group-directories-first --icons=auto "$@"
   else
     command ls -lh --color=auto "$@"
   fi
 }
 la() {
   if command -v eza &>/dev/null; then
-    eza -la --color=always --group-directories-first --icons "$@"
+    eza -la --color=always --group-directories-first --icons=auto "$@"
   else
     command ls -lAh --color=auto "$@"
   fi
@@ -101,14 +101,14 @@ l() { ls -lah "$@"; }
 lsa() { ls -lah "$@"; }
 tree() {
   if command -v eza &>/dev/null; then
-    eza --tree --icons "$@"
+    eza --tree --icons=auto "$@"
   else
     command tree "$@"
   fi
 }
 lt() {
   if command -v eza &>/dev/null; then
-    eza -T --color=always --group-directories-first --icons "$@"
+    eza -T --color=always --group-directories-first --icons=auto "$@"
   else
     command tree "$@"
   fi
@@ -116,7 +116,7 @@ lt() {
 # Show hidden (dot) entries only, without recursing into them
 l.() {
   if command -v eza &>/dev/null; then
-    eza -d --color=always --icons "$@" .* 2>/dev/null
+    eza -d --color=always --icons=auto "$@" .* 2>/dev/null
   else
     command ls -d --color=auto "$@" .* 2>/dev/null
   fi

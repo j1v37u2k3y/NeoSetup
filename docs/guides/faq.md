@@ -168,10 +168,11 @@ source ~/.zshrc   # or ~/.bashrc
 
 If you changed your default shell, log out and back in for it to take effect.
 
-### `ls` / `ll` renders a grid or throws `eza: Unknown argument`
+### `ls` / `ll` renders a grid or throws an `eza` error
 
-Fixed in current `main`. The `ls` family (`ls`, `ll`, `la`, `l`, `lt`, `l.`) is now defined as shell
-*functions* that forward arguments correctly. Re-run `make shell` and open a new terminal. If an old alias
+This covers `eza: Unknown argument` and `invalid value '<folder>' for '--icons [<WHEN>]'`. Both are fixed in
+current `main`: the `ls` family (`ls`, `ll`, `la`, `l`, `lt`, `l.`) is now defined as shell *functions* that
+forward arguments correctly. Re-run `make shell` and open a new terminal. If an old alias
 lingers from a previous install, clear it with `unalias ls ll la l lt` and reload.
 
 ### "Tool not found" after install

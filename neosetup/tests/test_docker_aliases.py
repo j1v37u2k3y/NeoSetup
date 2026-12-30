@@ -4,13 +4,13 @@
 # pylint: disable=import-error
 
 import shutil
-import subprocess  # nosec B404
 import tempfile
 import unittest
 from pathlib import Path
 
 import yaml
 from jinja2 import Environment, FileSystemLoader
+from shell_runner import run_shell
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELLS = {"bash": ["--norc", "-i"], "zsh": ["-f", "-i"]}
@@ -90,15 +90,10 @@ class TestDockerAliases(unittest.TestCase):
                 (home / "bin/docker").write_text(FAKE_DOCKER, encoding="utf-8")
                 (home / "bin/docker").chmod(0o755)
                 (home / "bin/xargs").symlink_to(shutil.which("xargs"))
-                result = subprocess.run(  # nosec B603
+                result = run_shell(
                     [shutil.which(shell), *flags],
                     env={"PATH": str(home / "bin"), "HOME": tmp, "TERM": "dumb"},
                     input=f". {home}/aliases.sh\n{typed}\n",
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                    check=False,
-                    timeout=30,
                 )
                 left = {path.name: path.read_text(encoding="utf-8").strip() for path in home.glob("containers/*")}
                 self.assertEqual(left, after, result.stderr)
