@@ -17,6 +17,7 @@
     - name: "🔍 Find the owner of the home directory"
       stat:
         path: "{{ ansible_env.HOME }}"
+        follow: yes
       register: docker_user_home
 
     - name: "⚙️ Create the user's Docker configuration directory"

@@ -74,6 +74,17 @@ class TestDockerUserDir(unittest.TestCase):
         self.assert_owner(self.docker, USER)
         self.assertEqual(self.run_tasks(), 0)
 
+    def test_symlinked_home(self):
+        """The owner of the real home counts, not the owner of a link to it."""
+        real_home = self.tmp / "real_home"
+        self.home.rename(real_home)
+        self.home.symlink_to(real_home)
+        self.assert_owner(self.home, 0)
+
+        self.assertEqual(self.run_tasks(), 1)
+        self.assert_owner(self.docker, USER)
+        self.assertEqual(self.run_tasks(), 0)
+
     def test_root_home(self):
         """Root's own folder stays root's."""
         os.chown(self.home, 0, 0)
