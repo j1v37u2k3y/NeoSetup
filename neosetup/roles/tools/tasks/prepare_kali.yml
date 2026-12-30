@@ -8,10 +8,26 @@
 
 - name: "📖 Unpack rockyou, keeping the original archive"
   become: yes
-  command:
-    cmd: gunzip --keep /usr/share/wordlists/rockyou.txt.gz
+  shell:
+    cmd: |
+      umask 022
+      if gunzip -c rockyou.txt.gz > rockyou.txt.partial && mv rockyou.txt.partial rockyou.txt; then
+        exit 0
+      fi
+      rm -f rockyou.txt.partial
+      exit 1
+    chdir: /usr/share/wordlists
     creates: /usr/share/wordlists/rockyou.txt
   when: rockyou_archive.stat.exists
+  register: rockyou_unpack
+  ignore_errors: yes
+
+- name: "⚠️  Warn that rockyou is still compressed"
+  debug:
+    msg: >-
+      WARNING: /usr/share/wordlists/rockyou.txt.gz could not be unpacked.
+      Check the free disk space and the archive, then run this again.
+  when: rockyou_unpack is failed
 
 # Runs as the user, whose home the templates go in. nuclei exits 0 even when the
 # download fails, and an interrupted one leaves a partial folder, so the version it

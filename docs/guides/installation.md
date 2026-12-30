@@ -157,6 +157,14 @@ Choose your reality with different operator configurations:
 > helm, terraform, azure-cli) have installers but are not part of any shipping operator's tool set yet. See
 > [docs/architecture/composable-tool-sets.md](../architecture/composable-tool-sets.md) for the authoritative
 > status.
+>
+> **Kali machines set up with an earlier version** still have NeoSetup's own Impacket copy, with its scripts in
+> `/usr/local/bin`, alongside the one from Kali's repositories. NeoSetup does not remove it. To remove it yourself:
+>
+> ```bash
+> sudo env PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin \
+>   /opt/neosetup-pipx/bin/pipx uninstall impacket
+> ```
 
 ### Other Operators
 

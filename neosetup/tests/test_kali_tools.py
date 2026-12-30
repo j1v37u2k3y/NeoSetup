@@ -7,6 +7,7 @@ would install something replaced by ones that report what they were asked to ins
 
 # pylint: disable=wrong-import-position,import-error
 
+import gzip
 import json
 import os
 import shutil
@@ -175,6 +176,40 @@ class TestChecker(unittest.TestCase):
     def test_debian_packages_still_checked_on_kali(self):
         """Tools that Kali installs under their Debian package name are not skipped."""
         self.assertIsNone(checker.should_skip_tool("sqlmap", {"debian": "sqlmap"}, "kali"))
+
+
+class TestRockyou(unittest.TestCase):
+    """The script that unpacks rockyou, run in a throwaway folder."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.archive = gzip.compress(os.urandom(200_000))
+        tasks = yaml.safe_load((TASKS / "prepare_kali.yml").read_text(encoding="utf-8"))
+        self.script = find_task(tasks, "Unpack rockyou, keeping the original archive")["shell"]["cmd"]
+
+    def unpack(self, archive):
+        """Run the script on an archive; return its exit code and the files left behind."""
+        (self.folder / "rockyou.txt.gz").write_bytes(archive)
+        code = subprocess.run(  # nosec B603
+            ["/bin/sh", "-c", self.script], cwd=self.folder, capture_output=True, check=False, timeout=30
+        ).returncode
+        return code, {path.name for path in self.folder.iterdir()}
+
+    def test_unpacks_and_keeps_the_archive(self):
+        """The wordlist appears next to its archive, readable by every user."""
+        self.assertEqual(self.unpack(self.archive), (0, {"rockyou.txt", "rockyou.txt.gz"}))
+        wordlist = self.folder / "rockyou.txt"
+        self.assertEqual(wordlist.read_bytes(), gzip.decompress(self.archive))
+        self.assertEqual(wordlist.stat().st_mode & 0o777, 0o644)
+
+    def test_damaged_archive_leaves_no_partial_wordlist(self):
+        """A failure shows and leaves nothing that would make the next run skip the step."""
+        code, files = self.unpack(self.archive[:100_000])
+        self.assertNotEqual(code, 0)
+        self.assertEqual(files, {"rockyou.txt.gz"})
+        self.assertEqual(self.unpack(self.archive)[0], 0)
 
 
 @unittest.skipUnless(shutil.which("jq"), "needs jq")

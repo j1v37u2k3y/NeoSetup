@@ -211,6 +211,13 @@
       changed_when: false
       ignore_errors: yes
 
+    - name: "📦 Update package cache for Kali"
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      when: is_kali
+      ignore_errors: yes
+
     - name: "📦 Install tools via package manager"
       package:
         name: >-
