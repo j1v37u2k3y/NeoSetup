@@ -10,10 +10,8 @@ neosetup_set_default_shell: false
 shell_theme: "powerlevel10k"
 
 # Default aliases (will be overridden by operators)
+# ls, ll, la, l and friends are functions in templates/shared/aliases.j2; an alias here would shadow them
 shell_aliases:
-  - { alias: "ll", command: "ls -alF" }
-  - { alias: "la", command: "ls -A" }
-  - { alias: "l", command: "ls -CF" }
   - { alias: "grep", command: "grep --color=auto" }
 
 # Default environment variables

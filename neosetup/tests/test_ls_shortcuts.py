@@ -9,10 +9,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
 from jinja2 import Environment, FileSystemLoader
 
 ROOT = Path(__file__).resolve().parent.parent
-SHELLS = {"bash": ["--norc", "-c"], "zsh": ["-f", "-c"]}
+SHELLS = {"bash": ["--norc", "-O", "expand_aliases", "-c"], "zsh": ["-f", "-c"]}
 
 # Like eza, read a word following a bare --icons as its value. Print the arguments one per line.
 FAKE_EZA = r"""#!/bin/sh
@@ -44,12 +45,14 @@ ARGUMENTS = [[], ["folder"], ["my folder"], ["file.txt"], ["folder", "my folder"
 
 
 def render_aliases(os_family):
-    """Render the shared alias template for one OS family."""
+    """Render the shared alias template for one OS family, with the role's default aliases."""
+    defaults = yaml.safe_load((ROOT / "roles/shell/defaults/main.yml").read_text(encoding="utf-8"))
     env = Environment(loader=FileSystemLoader(ROOT / "roles/shell/templates"), trim_blocks=True)  # nosec B701
     return env.get_template("shared/aliases.j2").render(
         ansible_os_family=os_family,
         neosetup_operator="base",
         operators={"base": {"theme": "base"}},
+        shell_aliases=defaults["shell_aliases"],
     )
 
 
@@ -70,12 +73,13 @@ class TestLsShortcuts(unittest.TestCase):
                     (home / "bin/eza").chmod(0o755)
                     (home / "work").mkdir()
                     (home / "work/.hidden").touch()
+                    # eval parses the shortcut after the aliases load, so they expand as they do when typed
+                    script = '. "$HOME/aliases.sh"\neval "$0 \\"\\$@\\""'
                     for name, options in SHORTCUTS.items():
                         for arguments in ARGUMENTS:
                             with self.subTest(os=os_family, interpreter=shell, shortcut=name, arguments=arguments):
                                 result = subprocess.run(  # nosec B603
-                                    [shutil.which(shell), *flags, f'. "$HOME/aliases.sh"\n{name} "$@"', shell]
-                                    + arguments,
+                                    [shutil.which(shell), *flags, script, name, *arguments],
                                     cwd=home / "work",
                                     env={"PATH": str(home / "bin"), "HOME": tmp, "TERM": "dumb"},
                                     capture_output=True,
