@@ -336,6 +336,7 @@ python3 tests/test_operator_validation.py    # Operator tests
 python3 tests/test_shell_rc_lines.py         # Shell rc lines survive a shell-only run (needs Ansible)
 python3 tests/test_ls_shortcuts.py           # ls shortcuts pass files and options to eza
 python3 tests/test_docker_user_dir.py        # ~/.docker belongs to the user (needs Ansible, root and Linux)
+python3 tests/test_kali_tools.py             # Kali-only tools and their data (needs Ansible and jq)
 
 # Note: `make test` calls molecule, but no molecule scenarios exist yet — use the commands above.
 

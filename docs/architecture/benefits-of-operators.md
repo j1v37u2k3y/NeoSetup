@@ -72,8 +72,9 @@ base (essentials)
 # Gets: nmap, netcat + productivity/observability tools (lazygit, glances, httpie, lnav, ...)
 # Plus: Docker-based security functions (impacket, metasploit, SMB/HTTP servers) that run tools from containers
 # Plus (Debian-family Linux via the offsec opt-in): sqlmap, gobuster, ffuf, john, hashcat, wireshark
+# Plus (Kali only): SecLists, BloodHound, neo4j, nuclei, chisel, ligolo-ng, Ghidra, Go and more from apt
 # Deferred (see docs/architecture/composable-tool-sets.md for the authoritative status):
-#   nuclei/burp-suite (macOS only; Linux installers pending), bloodhound (no installer yet),
+#   nuclei/bloodhound on Linux other than Kali, burp-suite on all Linux,
 #   cloud CLIs kubectl/helm/terraform/azure-cli (installers exist but no operator opts into cloud yet)
 ```
 

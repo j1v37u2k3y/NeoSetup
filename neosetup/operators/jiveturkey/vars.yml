@@ -16,14 +16,19 @@ extends: "matrix"
 # nuclei / impacket / burp-suite / bloodhound) is not installed natively. The
 # terminal, productivity and modern-CLI sets — and nmap / netcat, which live in
 # jiveturkey's own operator set — still install on every platform.
+# kali = tools that only Kali's repositories carry (SecLists, neo4j, chisel, Ghidra, ...).
+# On Kali, bloodhound, nuclei and impacket from offsec also come from apt.
 # macos_apps = GUI apps wanted on macOS only (Flameshot).
 # cloud + devops get added once their categories land (Phases 2/3b).
 #
 #   tool_categories:             # (flat list) categories installed on ALL platforms
-#   tool_categories_by_platform: # categories scoped to a platform family: all|linux|darwin
+#   tool_categories_by_platform: # categories scoped to a platform family: all|linux|darwin,
+#                                # or to Kali alone: kali (added to linux)
 tool_categories_by_platform:
   linux:
     - offsec
+  kali:
+    - kali
   darwin:
     - macos_apps
 

@@ -148,8 +148,12 @@ Choose your reality with different operator configurations:
 
 > **What installs today**: on Debian-family Linux (Ubuntu/Debian/Kali/Parrot), jiveturkey's `offsec` opt-in
 > installs the apt-packaged offsec tools (sqlmap, gobuster, ffuf, john, hashcat, wireshark); on the RHEL
-> family they are honestly skipped (not in default repos). `nuclei` / `burp-suite` currently install on macOS
-> only (Linux installers deferred); `bloodhound` has no working installer yet; and the cloud CLIs (kubectl,
+> family they are honestly skipped (not in default repos). On Kali only, jiveturkey also
+> installs these from Kali's repositories: SecLists, BloodHound, neo4j, chisel, ligolo-ng, rlwrap, enum4linux-ng,
+> subfinder, Go, Ghidra, WireGuard tools, nuclei (with its templates) and Impacket. It unpacks the rockyou
+> wordlist if present. Allow about 2 GB of downloads and 5 GB of disk space. No service is started or enabled:
+> run `sudo bloodhound-setup` when you want BloodHound. On other Linux systems `nuclei` and `bloodhound` are
+> deferred, `burp-suite` is deferred on all of them, and the cloud CLIs (kubectl,
 > helm, terraform, azure-cli) have installers but are not part of any shipping operator's tool set yet. See
 > [docs/architecture/composable-tool-sets.md](../architecture/composable-tool-sets.md) for the authoritative
 > status.

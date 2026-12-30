@@ -81,7 +81,7 @@ def render_doc(  # pylint: disable=too-many-locals
     operator_descriptions = {
         "base": "Essential development tools included with every installation.",
         "matrix": "Matrix-themed tools layered on top of base.",
-        "jiveturkey": "Power-user setup with the full red-team arsenal (offsec on Linux).",
+        "jiveturkey": "Power-user setup with the full red-team arsenal (offsec on Linux, plus the kali set on Kali).",
         "macos": "macOS-specific utilities for system integration.",
         "windows_wsl": "Tools for Windows Subsystem for Linux integration.",
         "python_dev": "Python development toolchain.",
@@ -163,7 +163,7 @@ make install OPERATOR=base
 # Install with matrix operator (base + matrix-themed tools)
 make install OPERATOR=matrix
 
-# Install with jiveturkey operator (base + matrix + power-user + offsec on Linux)
+# Install with jiveturkey operator (base + matrix + power-user + offsec on Linux + kali on Kali)
 make install OPERATOR=jiveturkey
 ```
 

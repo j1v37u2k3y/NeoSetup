@@ -70,6 +70,7 @@ tool_sets:
   matrix_fun:  [cmatrix, neofetch, lolcat, figlet, cowsay, fortune]
   security:    [nmap, netcat, sqlmap, gobuster, ffuf, john, hashcat, wireshark, nuclei]
   offsec:      [nmap, netcat, sqlmap, gobuster, ffuf, john, hashcat, wireshark, nuclei, burpsuite, metasploit, bloodhound, impacket, responder, netexec]  # Rick's full red-team kit — Kali/Parrot-native
+  kali:        [seclists, neo4j, chisel, ligolo-ng, rlwrap, enum4linux-ng, subfinder, golang-go, ghidra, wireguard-tools]  # only in Kali's repositories
   cloud:       [kubectl, helm, awscli, azure-cli, terraform]
   devops:      [ansible, gh, lazygit]
   python:      [pyenv, poetry, pipx, black, flake8, mypy, isort, pytest, pylint, bandit, tox, ...]
@@ -88,7 +89,8 @@ available:
 
 - `tool_categories` — a flat list, installed on **every** platform.
 - `tool_categories_by_platform` — categories scoped to a **platform family** (`all` | `linux` | `darwin`;
-  `wsl` counts as `linux`). Use this when a category only makes sense on some platforms.
+  `wsl` counts as `linux`). Use this when a category only makes sense on some platforms. The extra key
+  `kali` applies to Kali alone, on top of `linux`.
 
 ```yaml
 # operators/jiveturkey/vars.yml
@@ -97,6 +99,7 @@ available:
 # operator set, not the offsec category).
 tool_categories_by_platform:
   linux: [offsec]
+  kali: [kali]
   darwin: [macos_apps]
 ```
 
@@ -115,6 +118,7 @@ leaf_categories =
     (op.tool_categories | default([]))                           # every platform
   + (op.tool_categories_by_platform.all | default([]))           # every platform
   + (op.tool_categories_by_platform[platform_family] | default([]))  # this family only
+  + (op.tool_categories_by_platform.kali | default([]))          # Kali only
 
 tools_to_install =
     UNION( tool_sets[c] for c in (spine_categories + leaf_categories) )
@@ -149,7 +153,7 @@ Legend: ✅ ships in default repos · 🧩 needs a custom installer · ⚠️ di
 | wireshark | ✅ wireshark/tshark | 🧩 cask wireshark | ⚠️? | package/cask | GUI; tshark for headless |
 | gobuster | ⚠️ kali/parrot only | ✅ gobuster | ❌ | package | 🧩 installer for ubuntu/debian, or defer |
 | ffuf | ⚠️ kali/parrot only | ✅ ffuf | ❌ | package | same as gobuster |
-| nuclei | ❌ | ✅ nuclei | ❌ | 🧩 go install / release binary | mirror go pattern |
+| nuclei | ⚠️ kali only | ✅ nuclei | ❌ | 🧩 go install / release binary | mirror go pattern |
 | kubectl | 🧩 apt repo | ✅ kubernetes-cli | 🧩 yum repo | 🧩 `kubectl_installer` | **installer to write** |
 | helm | 🧩 script/apt repo | ✅ helm | 🧩 | 🧩 `helm_installer` | **installer to write** |
 | awscli | 🧩 bundled installer | ✅ awscli | 🧩 | 🧩 `awscli_installer` | **installer to write** |

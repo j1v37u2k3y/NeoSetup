@@ -28,6 +28,13 @@
         'unknown'
       }}
 
+# Kali installs like Debian, but its repositories carry security packages that
+# Debian, Ubuntu and Parrot lack. A registry entry names those under `packages.kali`,
+# which Kali uses before `packages.debian` or pip.
+- name: "🐉 Detect Kali"
+  set_fact:
+    is_kali: "{{ platform_key == 'debian' and ansible_distribution == 'Kali' }}"
+
 # macOS vs Linux (wsl counts as linux) — used to scope opt-in tool categories.
 - name: "🧭 Detect platform family"
   set_fact:
@@ -35,7 +42,8 @@
 
 # Composable categories an operator opts into:
 #   tool_categories             -> installed on every platform (flat list)
-#   tool_categories_by_platform -> scoped by family (keys: all | linux | darwin)
+#   tool_categories_by_platform -> scoped by family (keys: all | linux | darwin),
+#                                  plus `kali` for Kali only, on top of linux
 # e.g. jiveturkey opts into `offsec` on linux only (macOS red-team work is a Kali VM).
 - name: "🧭 Resolve tool categories for this platform"
   set_fact:
@@ -44,6 +52,7 @@
         (tool_categories | default([]))
         + ((tool_categories_by_platform | default({}))['all'] | default([]))
         + ((tool_categories_by_platform | default({}))[platform_family] | default([]))
+        + (((tool_categories_by_platform | default({}))['kali'] | default([])) if is_kali else [])
       }}
 
 # Compose the tool list from one source of truth: tool_sets categories.
@@ -204,14 +213,16 @@
 
     - name: "📦 Install tools via package manager"
       package:
-        name: "{{ tool_registry[item].packages[platform_key] }}"
+        name: >-
+          {{ tool_registry[item].packages[
+               'kali' if (is_kali and 'kali' in tool_registry[item].packages) else platform_key] }}
         state: present
       loop: "{{ tools_to_install | unique }}"
       when:
         - item in tool_registry
         - tool_registry[item].custom_install is not defined
         - tool_registry[item].packages is defined
-        - platform_key in tool_registry[item].packages
+        - (platform_key in tool_registry[item].packages) or (is_kali and 'kali' in tool_registry[item].packages)
       loop_control:
         label: "{{ item }} ({{ tool_registry[item].description | default('') }})"
       register: _tool_install_linux_pkg
@@ -264,8 +275,16 @@
         - (tool_registry[item].install_method | default('')) in ['pip', 'pipx']
         - tool_registry[item].packages is defined
         - (tool_registry[item].packages.pip is defined) or (tool_registry[item].packages.pipx is defined)
+        # Already installed from Kali's repositories above.
+        - not (is_kali and 'kali' in tool_registry[item].packages)
       loop_control:
         label: "{{ item }} [pipx]"
+
+- name: "🐉 Prepare Kali wordlists and nuclei templates"
+  include_tasks: prepare_kali.yml
+  when:
+    - is_kali
+    - "'kali' in _all_tool_categories"
 
 # Custom installations
 # Each custom installer runs through _custom_install_capture.yml, a block/rescue

@@ -58,8 +58,9 @@ jiveturkey (extends matrix)
 
 > **Note**: jiveturkey opts into the `offsec` category on Linux. The apt-packaged offsec tools (sqlmap,
 > gobuster, ffuf, john, hashcat, wireshark) install and verify on the Debian family (Ubuntu/Debian/Kali/Parrot)
-> and are honestly skipped on the RHEL family (not in default repos). `nuclei` / `burp-suite` currently install
-> on macOS only (Linux installers deferred), and `bloodhound` has no working installer on any platform yet. The
+> and are honestly skipped on the RHEL family (not in default repos). On Kali, the `kali` category adds
+> packages only Kali carries (SecLists, neo4j, chisel, Ghidra, ...), and `nuclei`, `bloodhound` and `impacket`
+> come from apt. On other Linux systems `nuclei` and `bloodhound` are deferred, as is `burp-suite` on all of them. The
 > cloud CLIs (kubectl, helm, terraform, azure-cli) have installers but are not part of any shipping operator's
 > tool set yet. See
 > [docs/architecture/composable-tool-sets.md](../architecture/composable-tool-sets.md) for the authoritative
