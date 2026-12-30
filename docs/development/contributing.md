@@ -334,6 +334,7 @@ shell_functions:
 # Primary test suites (the working entry points)
 python3 tests/test_operator_validation.py    # Operator tests
 python3 tests/test_shell_rc_lines.py         # Shell rc lines survive a shell-only run (needs Ansible)
+python3 tests/test_docker_user_dir.py      # ~/.docker belongs to the user (needs Ansible, root and Linux)
 
 # Note: `make test` calls molecule, but no molecule scenarios exist yet — use the commands above.
 

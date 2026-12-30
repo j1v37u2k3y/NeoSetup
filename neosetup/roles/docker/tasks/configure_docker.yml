@@ -1,16 +1,57 @@
 ---
 # Configure Docker daemon and advanced features
 
-- name: "⚙️ Create Docker configuration directory"
+- name: "⚙️ Create Docker daemon configuration directory"
   file:
-    path: "{{ item }}"
+    path: /etc/docker
     state: directory
     mode: '0755'
-  loop:
-    - /etc/docker
-    - "{{ ansible_env.HOME }}/.docker"
   become: yes
   when: ansible_os_family != "Darwin"
+
+# ~/.docker belongs to whoever owns the home directory. That is the installing
+# user, and stays right if root runs the play with a user's HOME (sudo -E).
+- name: "👤 Set up the user's Docker configuration directory"
+  when: ansible_os_family != "Darwin"
+  block:
+    - name: "🔍 Find the owner of the home directory"
+      stat:
+        path: "{{ ansible_env.HOME }}"
+      register: docker_user_home
+
+    - name: "⚙️ Create the user's Docker configuration directory"
+      file:
+        path: "{{ ansible_env.HOME }}/.docker"
+        state: directory
+        owner: "{{ docker_user_home.stat.uid }}"
+        group: "{{ docker_user_home.stat.gid }}"
+        mode: '0755'
+      become: yes
+
+    # Earlier versions created ~/.docker as root. Only the ownership of root-owned
+    # entries changes: modes stay (config.json can hold credentials), and links are
+    # not followed (cli-plugins can link to system files).
+    - name: "🩹 Give root-owned Docker files back to the user"
+      command:
+        argv:
+          - find
+          - -H
+          - "{{ ansible_env.HOME }}/.docker"
+          - -uid
+          - "0"
+          - "!"
+          - -uid
+          - "{{ docker_user_home.stat.uid }}"
+          - -print
+          - -exec
+          - chown
+          - -h
+          - "{{ docker_user_home.stat.uid }}:{{ docker_user_home.stat.gid }}"
+          - "{}"
+          - +
+      register: docker_user_files
+      changed_when: docker_user_files.stdout | length > 0
+      become: yes
 
 - name: "📝 Configure Docker daemon.json"
   template:
