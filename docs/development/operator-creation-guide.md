@@ -330,7 +330,6 @@ extends: "base"
 shell_config:
   aliases:
     py: "python3"
-    ll: "ls -la"
 ```
 
 ### Themed Operator

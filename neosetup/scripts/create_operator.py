@@ -57,7 +57,7 @@ class OperatorGenerator:
                 "preferred_shell": "zsh",
                 "oh_my_zsh_theme": "robbyrussell",
                 "oh_my_zsh_plugins": ["git", "docker"],
-                "aliases": {"ll": "ls -alF", "la": "ls -A", "gs": "git status"},
+                "aliases": {"gs": "git status"},
                 "environment": {"EDITOR": "vim", "PAGER": "less"},
             },
         }
@@ -83,8 +83,6 @@ class OperatorGenerator:
                 "aliases": {
                     "..": "cd ..",
                     "...": "cd ../..",
-                    "ll": "ls -alF",
-                    "la": "ls -A",
                     "gs": "git status",
                     "ga": "git add",
                     "gc": "git commit",
@@ -144,8 +142,6 @@ class OperatorGenerator:
                 "aliases": {
                     "..": "cd ..",
                     "...": "cd ../..",
-                    "ll": "ls -alF",
-                    "la": "ls -A",
                     "gs": "git status",
                     "ga": "git add",
                     "gc": "git commit",
