@@ -13,7 +13,7 @@
 >   old `operator_tool_sets` map while preserving its spine-union semantics.
 > - the operator's own `vars.yml:tool_categories` and
 >   `tool_categories_by_platform` — leaf-only opt-ins (jiveturkey's `offsec` on
->   Linux and `macos_apps` on macOS live here).
+>   Linux, `kali` on Kali and `macos_apps` on macOS live here).
 >
 > The old `operator_tool_sets` structure is gone from `tool_registry.yml`.
 > Behavior is preserved exactly — the eight shipping operators compose the
@@ -186,8 +186,8 @@ remote-exec debt for these tools).
 
 - Add `tool_categories` to `schema/operator_schema.yml` — `type: array`, items `type: string` with an
   `enum` of the defined category names (so a typo like `secuirty` fails validation loudly).
-- Add `tool_categories_by_platform` — `type: object` with `all` / `linux` / `darwin` properties, each an
-  array of the same category `enum` (same typo protection, scoped by platform family).
+- Add `tool_categories_by_platform` — `type: object` with `all` / `linux` / `darwin` / `kali` properties, each
+  an array of the same category `enum` (same typo protection, scoped as in §3.2).
 - Extend `validate_operator.py`'s registry-membership check to also confirm each `tool_categories`
   entry is a real key in `tool_sets`, and that every tool inside those sets is a `tool_registry` key.
 - The install-time fail-loud assert already covers the composed result — no change needed there beyond
@@ -263,7 +263,9 @@ metasploit-framework, burpsuite, bloodhound, sqlmap, gobuster, ffuf, nuclei, has
 responder, netexec — and most are on **brew** for macOS (several as casks). On plain
 ubuntu/debian/rocky/fedora most need custom installers or aren't packaged, so `offsec` registers
 per-platform honestly (rich on Kali/Parrot/macOS; heavy ones like burp/metasploit deferred with
-installers where they don't ship). The fail-loud gate keeps any gap loud, never silent.
+installers where they don't ship). Today `nuclei`, `bloodhound` and the apt `impacket` are registered for
+Kali only (`packages.kali` in `tool_registry.yml`); other Linux systems, Parrot included, get `impacket`
+through pipx and skip the other two. The fail-loud gate keeps any gap loud, never silent.
 
 ---
 

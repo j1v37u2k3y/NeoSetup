@@ -63,6 +63,9 @@ base (essentials)
 | Matrix Operator      | ~5 minutes   | ~400MB     | ~21 tools       |
 | JiveTurkey Operator  | ~8 minutes   | ~1GB       | ~39 tools       |
 
+On Kali, JiveTurkey also installs a large Kali-only tool set; see the
+[installation guide](../guides/installation.md) for the extra download and disk space.
+
 ### 5. **Professional Workflows**
 
 **Security Professional using JiveTurkey:**
