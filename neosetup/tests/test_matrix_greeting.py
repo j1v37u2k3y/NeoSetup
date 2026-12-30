@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
+from shell_runner import run_shell
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "roles/shell/templates"
 SHELLS = {"bash": ["--norc", "-i"], "zsh": ["-f", "-i"]}
@@ -58,15 +59,10 @@ class TestMemoryLine(unittest.TestCase):
                 if not shutil.which(shell):
                     continue
                 with self.subTest(interpreter=shell):
-                    result = subprocess.run(  # nosec B603
+                    result = run_shell(
                         [shutil.which(shell), *flags, "-c", f". '{script}'"],
                         env={"PATH": str(bin_dir), "HOME": tmp, "TERM": "dumb", "MATRIX_ANIMATE": "false"},
                         stdin=subprocess.DEVNULL,
-                        capture_output=True,
-                        text=True,
-                        encoding="utf-8",
-                        check=False,
-                        timeout=30,
                     )
                     self.assertEqual(re.findall(r"Memory: (.*)", result.stdout), [expected], result.stderr)
 

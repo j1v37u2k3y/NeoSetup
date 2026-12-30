@@ -4,13 +4,13 @@
 # pylint: disable=import-error
 
 import shutil
-import subprocess  # nosec B404
 import tempfile
 import unittest
 from pathlib import Path
 
 import yaml
 from jinja2 import Environment, FileSystemLoader
+from shell_runner import run_shell
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELLS = {"bash": ["--norc", "-O", "expand_aliases", "-c"], "zsh": ["-f", "-c"]}
@@ -78,15 +78,10 @@ class TestLsShortcuts(unittest.TestCase):
                     for name, options in SHORTCUTS.items():
                         for arguments in ARGUMENTS:
                             with self.subTest(os=os_family, interpreter=shell, shortcut=name, arguments=arguments):
-                                result = subprocess.run(  # nosec B603
+                                result = run_shell(
                                     [shutil.which(shell), *flags, script, name, *arguments],
                                     cwd=home / "work",
                                     env={"PATH": str(home / "bin"), "HOME": tmp, "TERM": "dumb"},
-                                    capture_output=True,
-                                    text=True,
-                                    encoding="utf-8",
-                                    check=False,
-                                    timeout=30,
                                 )
                                 self.assertEqual(result.returncode, 0, result.stderr)
                                 received = result.stdout.splitlines()
