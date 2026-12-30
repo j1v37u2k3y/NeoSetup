@@ -66,23 +66,12 @@ class TestDockerUserDir(unittest.TestCase):
         self.assertEqual(self.run_tasks(), 0)
 
     def test_root_owned_folder_is_repaired(self):
-        """Owners are repaired; modes and the targets of links are left alone."""
-        system_file = self.tmp / "docker-compose"
-        system_file.touch()
-        (self.docker / "buildx").mkdir(parents=True)
-        (self.docker / "buildx").chmod(0o700)
-        config = self.docker / "config.json"
-        config.write_text("{}", encoding="utf-8")
-        config.chmod(0o600)
-        link = self.docker / "link"
-        link.symlink_to(system_file)
+        """A folder that root created earlier is given back to the user."""
+        self.docker.mkdir()
+        self.assert_owner(self.docker, 0)
 
-        self.assertGreater(self.run_tasks(), 0)
-        for path in (self.docker, self.docker / "buildx", config, link):
-            self.assert_owner(path, USER)
-        self.assert_owner(system_file, 0)
-        self.assertEqual(config.stat().st_mode & 0o777, 0o600)
-        self.assertEqual((self.docker / "buildx").stat().st_mode & 0o777, 0o700)
+        self.assertEqual(self.run_tasks(), 1)
+        self.assert_owner(self.docker, USER)
         self.assertEqual(self.run_tasks(), 0)
 
     def test_root_home(self):

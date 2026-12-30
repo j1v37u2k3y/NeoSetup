@@ -28,31 +28,6 @@
         mode: '0755'
       become: yes
 
-    # Earlier versions created ~/.docker as root. Only the ownership of root-owned
-    # entries changes: modes stay (config.json can hold credentials), and links are
-    # not followed (cli-plugins can link to system files).
-    - name: "🩹 Give root-owned Docker files back to the user"
-      command:
-        argv:
-          - find
-          - -H
-          - "{{ ansible_env.HOME }}/.docker"
-          - -uid
-          - "0"
-          - "!"
-          - -uid
-          - "{{ docker_user_home.stat.uid }}"
-          - -print
-          - -exec
-          - chown
-          - -h
-          - "{{ docker_user_home.stat.uid }}:{{ docker_user_home.stat.gid }}"
-          - "{}"
-          - +
-      register: docker_user_files
-      changed_when: docker_user_files.stdout | length > 0
-      become: yes
-
 - name: "📝 Configure Docker daemon.json"
   template:
     src: daemon.json.j2
