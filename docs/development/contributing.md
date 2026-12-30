@@ -144,7 +144,7 @@ NeoSetup uses a **hybrid prefix convention**. This is intentional — the prefix
 - **Be consistent within a role.** Don't mix `docker_` and `docker_config_` for the same concept — pick one
   and stick to it.
 - **Operator vars follow the same rule.** Values an operator sets that a role consumes should match that
-  role's prefix (e.g. an operator setting `shell_aliases` for the `shell` role).
+  role's prefix (e.g. an operator setting `shell_functions` for the `shell` role).
 
 ```yaml
 # ✅ Good - scope is obvious from the prefix
