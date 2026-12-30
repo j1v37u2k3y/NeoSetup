@@ -134,6 +134,35 @@
       changed_when: false
       when: buildx_check.rc == 0
 
+    # A user added to the docker group by this run only gets access after a new
+    # login. Skip the builder in that case alone; any other error must still fail.
+    - name: "🔍 Check access to the Docker socket"
+      command: docker ps
+      register: docker_access
+      failed_when: false
+      changed_when: false
+      when: ansible_os_family != "Darwin"
+
+    - name: "🔍 Check the groups of this session"
+      command: id -nG
+      register: docker_session_groups
+      changed_when: false
+      when: ansible_os_family != "Darwin"
+
+    - name: "🔍 Check the groups of the next login"
+      command: "id -nG {{ ansible_user_id }}"
+      register: docker_login_groups
+      changed_when: false
+      when: ansible_os_family != "Darwin"
+
+    - name: "⚠️ Buildx builder skipped until the next login"
+      debug:
+        msg: >-
+          The Buildx builder was not created: you were added to the docker group,
+          but this session does not have it yet. Log out and back in, then re-run
+          the install to create the builder.
+      when: docker_group_pending
+
     - name: "🏗️ Create and use Buildx builder"
       # Idempotency guard: only create 'matrix-builder' if it isn't already present.
       command: docker buildx create --name matrix-builder --use --bootstrap
@@ -143,6 +172,12 @@
         - buildx_check.rc == 0
         - buildx_ls.stdout is defined
         - "'matrix-builder' not in buildx_ls.stdout"
+        - not docker_group_pending
+  vars:
+    docker_group_pending: >-
+      {{ 'permission denied while trying to connect' in docker_access.stderr | default('')
+         and 'docker' in (docker_login_groups.stdout | default('')).split()
+         and 'docker' not in (docker_session_groups.stdout | default('')).split() }}
   when: docker_install_buildx | default(true)
 
 - name: "🔒 Configure Docker security settings"
