@@ -83,7 +83,6 @@ shell_config:
     - docker
     - zsh-autosuggestions
   aliases:
-    ll: "ls -alF"
     gs: "git status"
   environment:
     EDITOR: "vim"
@@ -305,8 +304,11 @@ python3 scripts/validate_operator.py my_operator --info
 
 ```yaml
 aliases:
-  ls: "eza --color=always 2>/dev/null || ls --color=auto"
+  ports: "ss -tuln 2>/dev/null || netstat -an"
 ```
+
+Don't alias `ls`, `ll`, or the other `ls` shortcuts; see the
+[configuration guide](../guides/configuration.md#shell-configuration) for why.
 
 ### Security Considerations
 
