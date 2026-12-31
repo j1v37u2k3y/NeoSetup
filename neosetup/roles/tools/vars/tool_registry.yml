@@ -270,10 +270,11 @@ tool_registry:
       debian: wireshark
 
   nuclei:
-    description: "Template-based vulnerability scanner (macOS via brew; Linux installer in Phase 3b)"
+    description: "Template-based vulnerability scanner (macOS via brew, Kali via apt; other Linux in Phase 3b)"
     category: security
     packages:
       darwin: nuclei
+      kali: nuclei
 
   impacket:
     description: "Python classes for working with network protocols (SMB/MSRPC/etc.)"
@@ -281,6 +282,7 @@ tool_registry:
     install_method: pip
     packages:
       pip: impacket
+      kali: impacket-scripts
 
   burp-suite:
     description: "Web security testing proxy (GUI; macOS cask, Linux installer in Phase 3b)"
@@ -290,11 +292,74 @@ tool_registry:
       darwin: burp-suite
 
   bloodhound:
-    description: "Active Directory attack-path mapping (GUI; no working installer — see note)"
+    description: "Active Directory attack-path mapping (GUI; Kali only — see note)"
     category: security
-    # No installer: the Homebrew cask was DISABLED upstream on 2026-09-01 (fails
-    # the macOS Gatekeeper check) and the Linux installer is deferred. Kept in the
-    # registry for the offsec category; skipped everywhere until an installer lands.
+    packages:
+      # Kali only: the Homebrew cask was DISABLED upstream on 2026-09-01 (fails the
+      # macOS Gatekeeper check) and the installer for other Linux systems is deferred.
+      # Its services stay off: run `bloodhound-setup` to configure and start it.
+      kali: bloodhound
+
+  # Kali only: `packages.kali` names a package in Kali's own repositories.
+  seclists:
+    description: "Wordlist collection for security testing (in /usr/share/seclists)"
+    category: security
+    packages:
+      kali: seclists
+
+  neo4j:
+    description: "Graph database used by BloodHound"
+    category: security
+    packages:
+      kali: neo4j
+
+  chisel:
+    description: "TCP/UDP tunnel over HTTP"
+    category: security
+    packages:
+      kali: chisel
+
+  ligolo-ng:
+    description: "Tunneling through a TUN interface (ligolo-proxy, ligolo-agent)"
+    category: security
+    packages:
+      kali: ligolo-ng
+
+  rlwrap:
+    description: "Line editing and history for any command"
+    category: security
+    packages:
+      kali: rlwrap
+
+  enum4linux-ng:
+    description: "Windows and Samba enumeration"
+    category: security
+    packages:
+      kali: enum4linux-ng
+
+  subfinder:
+    description: "Passive subdomain discovery"
+    category: security
+    packages:
+      kali: subfinder
+
+  golang-go:
+    description: "Go toolchain from the Kali repositories"
+    category: security
+    packages:
+      kali: golang-go
+
+  ghidra:
+    description: "Reverse engineering suite"
+    category: security
+    packages:
+      kali: ghidra
+
+  wireguard-tools:
+    description: "WireGuard VPN tools (wg, wg-quick)"
+    category: security
+    packages:
+      kali: wireguard-tools
 
   # File managers
   ranger:
@@ -867,8 +932,9 @@ tool_sets:
     - john
     - hashcat
     - wireshark
-  # Full red-team kit (jiveturkey's combo). macOS-complete; Linux coverage for
-  # nuclei/burp-suite/bloodhound + metasploit/responder/netexec arrives in Phase 3b.
+  # Full red-team kit (jiveturkey's combo). macOS-complete; Kali also gets
+  # nuclei and bloodhound; other Linux coverage for them, and burp-suite +
+  # metasploit/responder/netexec, arrives in Phase 3b.
   offsec:
     - nmap
     - netcat
@@ -882,6 +948,19 @@ tool_sets:
     - impacket
     - burp-suite
     - bloodhound
+  # Packages only Kali's repositories carry, on top of offsec. Opt in through
+  # tool_categories_by_platform.kali; no other system can install them.
+  kali:
+    - seclists
+    - neo4j
+    - chisel
+    - ligolo-ng
+    - rlwrap
+    - enum4linux-ng
+    - subfinder
+    - golang-go
+    - ghidra
+    - wireguard-tools
   # Cloud / IaC (verified installers: official GPG apt/yum repos on Linux, brew on macOS).
   # awscli is macOS-only for now (Linux v2 installer is a follow-up).
   cloud:

@@ -13,7 +13,7 @@
 >   old `operator_tool_sets` map while preserving its spine-union semantics.
 > - the operator's own `vars.yml:tool_categories` and
 >   `tool_categories_by_platform` — leaf-only opt-ins (jiveturkey's `offsec` on
->   Linux and `macos_apps` on macOS live here).
+>   Linux, `kali` on Kali and `macos_apps` on macOS live here).
 >
 > The old `operator_tool_sets` structure is gone from `tool_registry.yml`.
 > Behavior is preserved exactly — the eight shipping operators compose the
@@ -70,6 +70,7 @@ tool_sets:
   matrix_fun:  [cmatrix, neofetch, lolcat, figlet, cowsay, fortune]
   security:    [nmap, netcat, sqlmap, gobuster, ffuf, john, hashcat, wireshark, nuclei]
   offsec:      [nmap, netcat, sqlmap, gobuster, ffuf, john, hashcat, wireshark, nuclei, burpsuite, metasploit, bloodhound, impacket, responder, netexec]  # Rick's full red-team kit — Kali/Parrot-native
+  kali:        [seclists, neo4j, chisel, ligolo-ng, rlwrap, enum4linux-ng, subfinder, golang-go, ghidra, wireguard-tools]  # only in Kali's repositories
   cloud:       [kubectl, helm, awscli, azure-cli, terraform]
   devops:      [ansible, gh, lazygit]
   python:      [pyenv, poetry, pipx, black, flake8, mypy, isort, pytest, pylint, bandit, tox, ...]
@@ -88,7 +89,8 @@ available:
 
 - `tool_categories` — a flat list, installed on **every** platform.
 - `tool_categories_by_platform` — categories scoped to a **platform family** (`all` | `linux` | `darwin`;
-  `wsl` counts as `linux`). Use this when a category only makes sense on some platforms.
+  `wsl` counts as `linux`). Use this when a category only makes sense on some platforms. The extra key
+  `kali` applies to Kali alone, on top of `linux`.
 
 ```yaml
 # operators/jiveturkey/vars.yml
@@ -97,6 +99,7 @@ available:
 # operator set, not the offsec category).
 tool_categories_by_platform:
   linux: [offsec]
+  kali: [kali]
   darwin: [macos_apps]
 ```
 
@@ -115,6 +118,7 @@ leaf_categories =
     (op.tool_categories | default([]))                           # every platform
   + (op.tool_categories_by_platform.all | default([]))           # every platform
   + (op.tool_categories_by_platform[platform_family] | default([]))  # this family only
+  + (op.tool_categories_by_platform.kali | default([]))          # Kali only
 
 tools_to_install =
     UNION( tool_sets[c] for c in (spine_categories + leaf_categories) )
@@ -149,7 +153,7 @@ Legend: ✅ ships in default repos · 🧩 needs a custom installer · ⚠️ di
 | wireshark | ✅ wireshark/tshark | 🧩 cask wireshark | ⚠️? | package/cask | GUI; tshark for headless |
 | gobuster | ⚠️ kali/parrot only | ✅ gobuster | ❌ | package | 🧩 installer for ubuntu/debian, or defer |
 | ffuf | ⚠️ kali/parrot only | ✅ ffuf | ❌ | package | same as gobuster |
-| nuclei | ❌ | ✅ nuclei | ❌ | 🧩 go install / release binary | mirror go pattern |
+| nuclei | ⚠️ kali only | ✅ nuclei | ❌ | 🧩 go install / release binary | mirror go pattern |
 | kubectl | 🧩 apt repo | ✅ kubernetes-cli | 🧩 yum repo | 🧩 `kubectl_installer` | **installer to write** |
 | helm | 🧩 script/apt repo | ✅ helm | 🧩 | 🧩 `helm_installer` | **installer to write** |
 | awscli | 🧩 bundled installer | ✅ awscli | 🧩 | 🧩 `awscli_installer` | **installer to write** |
@@ -182,8 +186,8 @@ remote-exec debt for these tools).
 
 - Add `tool_categories` to `schema/operator_schema.yml` — `type: array`, items `type: string` with an
   `enum` of the defined category names (so a typo like `secuirty` fails validation loudly).
-- Add `tool_categories_by_platform` — `type: object` with `all` / `linux` / `darwin` properties, each an
-  array of the same category `enum` (same typo protection, scoped by platform family).
+- Add `tool_categories_by_platform` — `type: object` with `all` / `linux` / `darwin` / `kali` properties, each
+  an array of the same category `enum` (same typo protection, scoped as in §3.2).
 - Extend `validate_operator.py`'s registry-membership check to also confirm each `tool_categories`
   entry is a real key in `tool_sets`, and that every tool inside those sets is a `tool_registry` key.
 - The install-time fail-loud assert already covers the composed result — no change needed there beyond
@@ -259,7 +263,9 @@ metasploit-framework, burpsuite, bloodhound, sqlmap, gobuster, ffuf, nuclei, has
 responder, netexec — and most are on **brew** for macOS (several as casks). On plain
 ubuntu/debian/rocky/fedora most need custom installers or aren't packaged, so `offsec` registers
 per-platform honestly (rich on Kali/Parrot/macOS; heavy ones like burp/metasploit deferred with
-installers where they don't ship). The fail-loud gate keeps any gap loud, never silent.
+installers where they don't ship). Today `nuclei`, `bloodhound` and the apt `impacket` are registered for
+Kali only (`packages.kali` in `tool_registry.yml`); other Linux systems, Parrot included, get `impacket`
+through pipx and skip the other two. The fail-loud gate keeps any gap loud, never silent.
 
 ---
 

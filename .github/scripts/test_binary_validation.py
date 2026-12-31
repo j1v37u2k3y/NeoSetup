@@ -26,6 +26,9 @@ BINARY_NAME_MAP = {
     "awscli": "aws",
     "azure-cli": "az",
     "impacket": "smbserver.py",  # pipx/pip expose impacket examples by their real names
+    "golang-go": "go",
+    "ligolo-ng": "ligolo-proxy",
+    "wireguard-tools": "wg",
 }
 
 # Platform-specific binary name overrides
@@ -33,6 +36,8 @@ PLATFORM_BINARY_MAP = {
     # Debian/Ubuntu rename these binaries to avoid package collisions.
     "debian": {"fd": "fdfind", "bat": "batcat"},
     "ubuntu": {"fd": "fdfind", "bat": "batcat"},
+    # Kali's impacket-scripts package prefixes each script.
+    "kali": {"fd": "fdfind", "bat": "batcat", "impacket": "impacket-smbserver"},
     # macOS and RHEL use 'fd' / 'bat' directly
 }
 
@@ -96,14 +101,16 @@ def get_binary_name(tool_name: str, platform: str = "") -> str:
 def operator_categories(op_vars: dict, platform: str) -> list:
     """Categories an operator opts into for a platform: the flat ``tool_categories``
     (all platforms) plus ``tool_categories_by_platform`` entries for ``all`` and the
-    platform family (``darwin``, else ``linux`` -- wsl counts as ``linux``). Mirrors
-    the installer's platform-family resolution."""
+    platform family (``darwin``, else ``linux`` -- wsl counts as ``linux``), and
+    those for ``kali`` on Kali. Mirrors the installer's resolution."""
     categories = list(op_vars.get("tool_categories") or [])
     by_platform = op_vars.get("tool_categories_by_platform") or {}
     if by_platform:
         family = "darwin" if platform == "darwin" else "linux"
         categories += list(by_platform.get("all") or [])
         categories += list(by_platform.get(family) or [])
+        if platform == "kali":
+            categories += list(by_platform.get("kali") or [])
     return categories
 
 
@@ -159,7 +166,7 @@ def get_platform(os_name: str) -> str:
         "ubuntu-22.04": "ubuntu",
         "ubuntu-24.04": "ubuntu",
         "debian-12": "debian",
-        "kali-rolling": "debian",
+        "kali-rolling": "kali",
         "parrot-security": "debian",
         "centos-stream-9": "redhat",
         "rocky-9": "redhat",
@@ -223,6 +230,8 @@ def should_skip_tool(tool: str, packages: dict, platform: str, has_custom: bool 
     if not packages:
         return f"no package for {platform}"
     has_platform_pkg = platform in packages or "pip" in packages
+    # Kali installs a tool's Debian package when the registry names no Kali one.
+    has_platform_pkg = has_platform_pkg or (platform == "kali" and "debian" in packages)
     if not has_platform_pkg:
         return f"not available on {platform}"
     return None

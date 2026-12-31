@@ -1,0 +1,58 @@
+---
+# Data the Kali security tools need before they are useful.
+
+- name: "🔍 Look for the compressed rockyou wordlist"
+  stat:
+    path: /usr/share/wordlists/rockyou.txt.gz
+  register: rockyou_archive
+
+- name: "📖 Unpack rockyou, keeping the original archive"
+  become: yes
+  shell:
+    cmd: |
+      umask 022
+      if gunzip -c rockyou.txt.gz > rockyou.txt.partial && mv rockyou.txt.partial rockyou.txt; then
+        exit 0
+      fi
+      rm -f rockyou.txt.partial
+      exit 1
+    chdir: /usr/share/wordlists
+    creates: /usr/share/wordlists/rockyou.txt
+  when: rockyou_archive.stat.exists
+  register: rockyou_unpack
+  ignore_errors: yes
+
+- name: "⚠️  Warn that rockyou is still compressed"
+  debug:
+    msg: >-
+      WARNING: /usr/share/wordlists/rockyou.txt.gz could not be unpacked.
+      Check the free disk space and the archive, then run this again.
+  when: rockyou_unpack is failed
+
+# Runs as the user, whose home the templates go in. nuclei exits 0 even when the
+# download fails, and an interrupted one leaves a partial folder, so the version it
+# records on completion is what shows that the templates are there.
+- name: "🎯 Fetch nuclei templates"
+  shell: |
+    templates_present() {
+      dir=$(jq -er 'select(."nuclei-templates-version" // "" | length > 0) | ."nuclei-templates-directory"' \
+        "$HOME/.config/nuclei/.templates-config.json" 2>/dev/null) && [ -d "$dir" ]
+    }
+    if templates_present; then
+      echo "templates already present"
+      exit 0
+    fi
+    timeout 900 nuclei -update-templates
+    templates_present
+  register: nuclei_templates
+  changed_when:
+    - nuclei_templates.rc == 0
+    - "'templates already present' not in nuclei_templates.stdout"
+  failed_when: false
+
+- name: "⚠️  Warn that nuclei has no templates"
+  debug:
+    msg: >-
+      WARNING: nuclei templates could not be downloaded, so nuclei cannot scan yet.
+      Run `nuclei -update-templates` once the network is available.
+  when: nuclei_templates.rc | default(0) != 0

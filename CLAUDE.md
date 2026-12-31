@@ -94,9 +94,10 @@ Eight operators ship and are all registered in `group_vars/all/operators.yml`. I
   `vars.yml`. The registered tool sets install **and are verified** across the test-distro matrix by the
   voting `verify-tool-installs` gate. The offsec apt tools (sqlmap, gobuster, ffuf, john, hashcat, wireshark)
   install and verify on the Debian-family distros (Ubuntu/Debian/Kali/Parrot); on the RHEL-family distros
-  they are honestly skipped, since they are not in the default repos. Three offsec tools are not yet verified
-  on Linux and are **deferred** rather than faked: `nuclei` and `burp-suite` install on macOS (brew/cask) but
-  still need a Linux installer, and `bloodhound` has no working installer on any platform. The cloud CLIs
+  they are honestly skipped, since they are not in the default repos. On Kali,
+  `nuclei`, `bloodhound` and `impacket` come from apt, along with the Kali-only `kali` tool set. Elsewhere on
+  Linux, `nuclei` and `bloodhound` are **deferred** rather than faked, as is `burp-suite` on all Linux
+  systems; macOS can install `nuclei` and `burp-suite` (brew/cask) but not `bloodhound`. The cloud CLIs
   (kubectl, helm, terraform, azure-cli) have custom installers but are not part of any shipping operator's
   tool set yet. Deferred work is tracked in GitHub Issues.
 - **macos**: macOS integration (Homebrew, productivity apps, window management); extends base

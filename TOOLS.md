@@ -12,7 +12,7 @@ category tool-sets each operator opts into (see
 |----------|---------------|-------------|
 | `base` | - | 15 |
 | `matrix` | base | 21 |
-| `jiveturkey` | matrix + base | 50 |
+| `jiveturkey` | matrix + base | 60 |
 | `macos` | base | 20 |
 | `windows_wsl` | base | 20 |
 | `python_dev` | base | 36 |
@@ -77,20 +77,22 @@ Matrix-themed tools layered on top of base.
 
 ## Jiveturkey
 
-Power-user setup with the full red-team arsenal (offsec on Linux).
+Power-user setup with the full red-team arsenal (offsec on Linux, plus the kali set on Kali).
 
 | Tool | Description | Category |
 |------|-------------|----------|
 | `act` | Run GitHub Actions locally | development |
 | `bat` | Cat with syntax highlighting | modern_cli |
-| `bloodhound` | Active Directory attack-path mapping (GUI; no working installer — see note) | security |
+| `bloodhound` | Active Directory attack-path mapping (GUI; Kali only — see note) | security |
 | `btop` | Modern top replacement | modern_cli |
 | `burp-suite` | Web security testing proxy (GUI; macOS cask, Linux installer in Phase 3b) | security |
+| `chisel` | TCP/UDP tunnel over HTTP | security |
 | `cmatrix` | Digital rain effect | matrix |
 | `cowsay` | ASCII cow messages | matrix |
 | `curl` | Command-line URL transfer tool | network |
 | `delta` | Better git diff | modern_cli |
 | `duf` | Modern, colorful disk usage / free-space viewer | monitoring |
+| `enum4linux-ng` | Windows and Samba enumeration | security |
 | `eza` | Modern ls replacement | modern_cli |
 | `fastfetch` | System info with ASCII art (maintained neofetch successor) | matrix |
 | `fd` | Fast find replacement | modern_cli |
@@ -100,9 +102,11 @@ Power-user setup with the full red-team arsenal (offsec on Linux).
 | `fortune` | Random quotes | matrix |
 | `fzf` | Fuzzy finder | modern_cli |
 | `gh` | GitHub CLI | development |
+| `ghidra` | Reverse engineering suite | security |
 | `git-quick-stats` | Git repository statistics and contribution reports | git |
 | `glances` | Cross-platform system monitoring dashboard | monitoring |
 | `gobuster` | Directory/DNS/vhost brute-forcer | security |
+| `golang-go` | Go toolchain from the Kali repositories | security |
 | `grc` | Generic colouriser for command and log output | logs |
 | `hashcat` | Advanced password recovery | security |
 | `htop` | Interactive process viewer | system |
@@ -111,23 +115,29 @@ Power-user setup with the full red-team arsenal (offsec on Linux).
 | `john` | John the Ripper password cracker | security |
 | `jq` | JSON processor | power_user |
 | `lazygit` | Git TUI | development |
+| `ligolo-ng` | Tunneling through a TUN interface (ligolo-proxy, ligolo-agent) | security |
 | `lnav` | The Log File Navigator - interactive log viewer | logs |
 | `lolcat` | Rainbow text output | matrix |
 | `mc` | Midnight Commander | file_manager |
 | `multitail` | Tail multiple log files in one split window | logs |
 | `ncdu` | NCurses disk usage | power_user |
+| `neo4j` | Graph database used by BloodHound | security |
 | `netcat` | Network utility | security |
 | `nmap` | Network scanner | security |
-| `nuclei` | Template-based vulnerability scanner (macOS via brew; Linux installer in Phase 3b) | security |
+| `nuclei` | Template-based vulnerability scanner (macOS via brew, Kali via apt; other Linux in Phase 3b) | security |
 | `pre-commit` | Git pre-commit hooks framework | development |
 | `procs` | Modern ps replacement with a richer, colorized view | monitoring |
 | `ranger` | Terminal file manager | file_manager |
 | `ripgrep` | Fast grep replacement | modern_cli |
+| `rlwrap` | Line editing and history for any command | security |
+| `seclists` | Wordlist collection for security testing (in /usr/share/seclists) | security |
 | `shellcheck` | Shell script analyzer | development |
 | `sqlmap` | Automatic SQL injection and takeover tool | security |
+| `subfinder` | Passive subdomain discovery | security |
 | `tldr` | Simplified man pages | power_user |
 | `tree` | Directory tree viewer | system |
 | `wget` | Non-interactive network downloader | network |
+| `wireguard-tools` | WireGuard VPN tools (wg, wg-quick) | security |
 | `wireshark` | Network protocol analyzer | security |
 | `yamllint` | YAML linting and validation | development |
 | `yq` | YAML processor | power_user |
@@ -396,7 +406,7 @@ Named, reusable bundles operators compose. See `tool_sets` in `tool_registry.yml
 
 ### `offsec`
 
-- `bloodhound` — Active Directory attack-path mapping (GUI; no working installer — see note)
+- `bloodhound` — Active Directory attack-path mapping (GUI; Kali only — see note)
 - `burp-suite` — Web security testing proxy (GUI; macOS cask, Linux installer in Phase 3b)
 - `ffuf` — Fast web fuzzer
 - `gobuster` — Directory/DNS/vhost brute-forcer
@@ -405,9 +415,22 @@ Named, reusable bundles operators compose. See `tool_sets` in `tool_registry.yml
 - `john` — John the Ripper password cracker
 - `netcat` — Network utility
 - `nmap` — Network scanner
-- `nuclei` — Template-based vulnerability scanner (macOS via brew; Linux installer in Phase 3b)
+- `nuclei` — Template-based vulnerability scanner (macOS via brew, Kali via apt; other Linux in Phase 3b)
 - `sqlmap` — Automatic SQL injection and takeover tool
 - `wireshark` — Network protocol analyzer
+
+### `kali`
+
+- `chisel` — TCP/UDP tunnel over HTTP
+- `enum4linux-ng` — Windows and Samba enumeration
+- `ghidra` — Reverse engineering suite
+- `golang-go` — Go toolchain from the Kali repositories
+- `ligolo-ng` — Tunneling through a TUN interface (ligolo-proxy, ligolo-agent)
+- `neo4j` — Graph database used by BloodHound
+- `rlwrap` — Line editing and history for any command
+- `seclists` — Wordlist collection for security testing (in /usr/share/seclists)
+- `subfinder` — Passive subdomain discovery
+- `wireguard-tools` — WireGuard VPN tools (wg, wg-quick)
 
 ### `cloud`
 
@@ -431,10 +454,11 @@ Complete list of all tools available in NeoSetup.
 | `bandit` | Security linter for Python | python | pip |
 | `bat` | Cat with syntax highlighting | modern_cli | darwin, debian, redhat, ubuntu |
 | `black` | Python code formatter | python | pip |
-| `bloodhound` | Active Directory attack-path mapping (GUI; no working installer — see note) | security | custom |
+| `bloodhound` | Active Directory attack-path mapping (GUI; Kali only — see note) | security | kali |
 | `btop` | Modern top replacement | modern_cli | darwin, debian, redhat, ubuntu |
 | `build-essential` | Essential build tools for compilation | wsl | debian, ubuntu, wsl |
 | `burp-suite` | Web security testing proxy (GUI; macOS cask, Linux installer in Phase 3b) | security | darwin |
+| `chisel` | TCP/UDP tunnel over HTTP | security | kali |
 | `cmatrix` | Digital rain effect | matrix | darwin, debian, redhat, ubuntu |
 | `cookiecutter` | Project templating tool | python | pipx |
 | `coverage` | Python code coverage measurement | python | pip |
@@ -444,6 +468,7 @@ Complete list of all tools available in NeoSetup.
 | `docker-compose` | Multi-container Docker applications | cloud | darwin, debian, redhat, ubuntu |
 | `duf` | Modern, colorful disk usage / free-space viewer | monitoring | darwin, debian, ubuntu |
 | `duti` | macOS file type associations | macos | darwin |
+| `enum4linux-ng` | Windows and Samba enumeration | security | kali |
 | `eza` | Modern ls replacement | modern_cli | darwin |
 | `fastfetch` | System info with ASCII art (maintained neofetch successor) | matrix | darwin |
 | `fd` | Fast find replacement | modern_cli | darwin, debian, redhat, ubuntu |
@@ -454,16 +479,18 @@ Complete list of all tools available in NeoSetup.
 | `fortune` | Random quotes | matrix | darwin, debian, redhat, ubuntu |
 | `fzf` | Fuzzy finder | modern_cli | darwin, debian, redhat, ubuntu |
 | `gh` | GitHub CLI | development | darwin, debian, redhat, ubuntu |
+| `ghidra` | Reverse engineering suite | security | kali |
 | `git-quick-stats` | Git repository statistics and contribution reports | git | darwin, debian, ubuntu |
 | `glances` | Cross-platform system monitoring dashboard | monitoring | darwin, debian, redhat, ubuntu |
 | `go` | Go toolchain and go-install-based developer tools | go | custom |
 | `gobuster` | Directory/DNS/vhost brute-forcer | security | darwin, debian, ubuntu |
+| `golang-go` | Go toolchain from the Kali repositories | security | kali |
 | `grc` | Generic colouriser for command and log output | logs | darwin, debian, redhat, ubuntu |
 | `hashcat` | Advanced password recovery | security | darwin, debian, ubuntu |
 | `helm` | Kubernetes package manager | cloud | custom |
 | `htop` | Interactive process viewer | system | darwin, debian, redhat, ubuntu |
 | `httpie` | Modern HTTP client | power_user | darwin, debian, redhat, ubuntu |
-| `impacket` | Python classes for working with network protocols (SMB/MSRPC/etc.) | security | pip |
+| `impacket` | Python classes for working with network protocols (SMB/MSRPC/etc.) | security | kali, pip |
 | `ipython` | Enhanced interactive Python shell | python | pip |
 | `isort` | Python import sorter | python | pip |
 | `john` | John the Ripper password cracker | security | darwin, debian, ubuntu |
@@ -471,6 +498,7 @@ Complete list of all tools available in NeoSetup.
 | `jupyter` | Interactive computing environment | python | pip |
 | `kubectl` | Kubernetes command-line tool | cloud | custom |
 | `lazygit` | Git TUI | development | darwin |
+| `ligolo-ng` | Tunneling through a TUN interface (ligolo-proxy, ligolo-agent) | security | kali |
 | `lnav` | The Log File Navigator - interactive log viewer | logs | darwin, debian, redhat, ubuntu |
 | `lolcat` | Rainbow text output | matrix | darwin, debian, redhat, ubuntu |
 | `mackup` | Sync app settings | macos | darwin |
@@ -481,9 +509,10 @@ Complete list of all tools available in NeoSetup.
 | `multitail` | Tail multiple log files in one split window | logs | darwin, debian, redhat, ubuntu |
 | `mypy` | Static type checker for Python | python | pip |
 | `ncdu` | NCurses disk usage | power_user | darwin, debian, redhat, ubuntu |
+| `neo4j` | Graph database used by BloodHound | security | kali |
 | `netcat` | Network utility | security | darwin, debian, redhat, ubuntu |
 | `nmap` | Network scanner | security | darwin, debian, redhat, ubuntu |
-| `nuclei` | Template-based vulnerability scanner (macOS via brew; Linux installer in Phase 3b) | security | darwin |
+| `nuclei` | Template-based vulnerability scanner (macOS via brew, Kali via apt; other Linux in Phase 3b) | security | darwin, kali |
 | `nvm` | Node.js version manager and global npm tooling | nodejs | custom |
 | `pipx` | Install and run Python applications in isolated environments | python | darwin, debian, redhat, ubuntu |
 | `poetry` | Python dependency management and packaging | python | custom |
@@ -498,10 +527,13 @@ Complete list of all tools available in NeoSetup.
 | `ranger` | Terminal file manager | file_manager | darwin, debian, redhat, ubuntu |
 | `rectangle` | Window management for macOS | macos | darwin |
 | `ripgrep` | Fast grep replacement | modern_cli | darwin, debian, redhat, ubuntu |
+| `rlwrap` | Line editing and history for any command | security | kali |
+| `seclists` | Wordlist collection for security testing (in /usr/share/seclists) | security | kali |
 | `shellcheck` | Shell script analyzer | development | darwin, debian, redhat, ubuntu |
 | `sphinx` | Documentation generator | python | pip |
 | `sqlmap` | Automatic SQL injection and takeover tool | security | darwin, debian, ubuntu |
 | `stats` | macOS system stats in menu bar | macos | darwin |
+| `subfinder` | Passive subdomain discovery | security | kali |
 | `terraform` | Infrastructure as Code tool | cloud | custom |
 | `tldr` | Simplified man pages | power_user | pip |
 | `tox` | Python test automation across environments | python | pip |
@@ -510,6 +542,7 @@ Complete list of all tools available in NeoSetup.
 | `virtualenv` | Python virtual environment creator | python | pip |
 | `virtualenvwrapper` | Wrapper utilities for virtualenv | python | pip |
 | `wget` | Non-interactive network downloader | network | darwin, debian, redhat, ubuntu |
+| `wireguard-tools` | WireGuard VPN tools (wg, wg-quick) | security | kali |
 | `wireshark` | Network protocol analyzer | security | darwin, debian, ubuntu |
 | `wslu` | WSL utilities for Windows integration | wsl | debian, ubuntu, wsl |
 | `yamllint` | YAML linting and validation | development | pip |
@@ -528,7 +561,7 @@ make install OPERATOR=base
 # Install with matrix operator (base + matrix-themed tools)
 make install OPERATOR=matrix
 
-# Install with jiveturkey operator (base + matrix + power-user + offsec on Linux)
+# Install with jiveturkey operator (base + matrix + power-user + offsec on Linux + kali on Kali)
 make install OPERATOR=jiveturkey
 ```
 

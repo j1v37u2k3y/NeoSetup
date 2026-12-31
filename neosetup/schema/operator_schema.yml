@@ -61,7 +61,7 @@ operator_metadata:
       type: array
       items:
         type: string
-        enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "cloud" ]
+        enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "kali", "cloud" ]
       description: "Composable tool-set categories this operator opts into on every platform (see tool_sets)"
 
     tool_categories_by_platform:
@@ -71,18 +71,23 @@ operator_metadata:
           type: array
           items:
             type: string
-            enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "cloud" ]
+            enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "kali", "cloud" ]
         linux:
           type: array
           items:
             type: string
-            enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "cloud" ]
+            enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "kali", "cloud" ]
         darwin:
           type: array
           items:
             type: string
-            enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "cloud" ]
-      description: "Tool-set categories scoped by platform family (all | linux | darwin; wsl counts as linux)"
+            enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "kali", "cloud" ]
+        kali:
+          type: array
+          items:
+            type: string
+            enum: [ "core", "modern_cli", "matrix_fun", "jiveturkey_tools", "python", "node", "go", "macos", "macos_apps", "windows_wsl", "security", "offsec", "kali", "cloud" ]
+      description: "Tool-set categories scoped by platform family (all | linux | darwin; wsl counts as linux), or to Kali alone (kali, on top of linux)"
 
 # Shell configuration schema
 shell_config:
